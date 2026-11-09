@@ -2487,9 +2487,10 @@ window.addEventListener("load", () => {
   }
 
 
-  v.textContent = "v4.1.1 - 01:15 - October.19.2026";
+  v.textContent = "v4.1.2 - 02:09 - November.9.2026";
 
   u.innerHTML = `
+    <li>favorite weapon boost, and FW boost lock</li>
     <li>talents craft and generate best talents, best gear feature and lot of updates</li>
     <li>New heart Boost system</li>
     <li>Leader Boost limited to 5%</li>
@@ -3097,7 +3098,33 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!changeBtn || !popup || !closeBtn || !weaponList || !weaponDisplay) return;
 
     // FAVORITE WEAPON: PREVIEW +3%
-// FAVORITE WEAPON: HOVER + BLOQUEIO COM CLIQUE DIREITO
+// FAVORITE WEAPON TOOLTIP
+const favoriteWeaponTooltip =
+    document.getElementById("favorite-weapon-tooltip");
+
+// AJUSTAR POSIÇÃO DO POPUP
+const tooltipOffsetX = 30;  // Horizontal
+const tooltipOffsetY = 40;  // Vertical
+
+weaponDisplay.addEventListener("mouseenter", (e) => {
+    if (!favoriteWeaponTooltip) return;
+
+    favoriteWeaponTooltip.style.display = "block";
+    favoriteWeaponTooltip.style.left = (e.clientX + tooltipOffsetX) + "px";
+favoriteWeaponTooltip.style.top = (e.clientY + tooltipOffsetY) + "px";
+});
+
+weaponDisplay.addEventListener("mousemove", (e) => {
+    if (!favoriteWeaponTooltip) return;
+favoriteWeaponTooltip.style.left = (e.clientX + tooltipOffsetX) + "px";
+favoriteWeaponTooltip.style.top = (e.clientY + tooltipOffsetY) + "px";
+});
+
+weaponDisplay.addEventListener("mouseleave", () => {
+    if (favoriteWeaponTooltip) {
+        favoriteWeaponTooltip.style.display = "none";
+    }
+});// FAVORITE WEAPON: HOVER + BLOQUEIO COM CLIQUE DIREITO
 
 weaponDisplay.addEventListener("mouseenter", () => {
     if (!favoriteWeaponLocked) {
