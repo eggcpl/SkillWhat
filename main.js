@@ -160,6 +160,8 @@ let heartState = 0;
 let moraleState = 0;
 let maxMode = false;
 let fraggerActive = false;
+let favoriteWeaponHover = false;
+let favoriteWeaponLocked = false;
 const heartBoosts = {
   0: 0,     // None
   1: 0.5,   // Small
@@ -531,8 +533,12 @@ function renderSkills() {
   skills.forEach(s => {
     const v = computeSkillValues(s);
 
-    const baseVal = v.base;
-    const finalVal = v.final;
+const baseVal = v.base;
+const finalVal = v.final;
+
+// Favorite Weapon: +3% apenas na barra principal
+const weaponBonus = favoriteWeaponHover ? v.base * 0.03 : 0;
+const barFinalVal = finalVal + weaponBonus;
 
     // ------------------------------
     // WIDTHS (apenas 2 segmentos)
@@ -540,11 +546,11 @@ function renderSkills() {
     const baseW = Math.min(baseVal, 100);
 
 // tudo acima de 100 vai para a barra de bónus
-const bonusOver100 = Math.max(0, Math.min(finalVal - 100, 10));
+const bonusOver100 = Math.max(0, Math.min(barFinalVal - 100, 10));
 
 const boostW = Math.max(
   0,
-  Math.min(finalVal, 100) - baseW
+  Math.min(barFinalVal, 100) - baseW
 );
 
     const row = document.createElement("div");
@@ -667,14 +673,26 @@ if (boostW === 0) {
     const val = document.createElement("div");
     val.className = "skill-value";
 
-    const cur = document.createElement("span");
-    cur.className = "skill-current";
-    cur.textContent = maxMode ? s.max : Math.round(v.base);
-    if (finalVal >= 100) cur.style.color = "#ee6b0e";
-    // LIMIT REACHED (value == max, mas não 100)
-    if (s.value === s.max && s.max < 100 && finalVal < 100) {
-        cur.style.color = "#ffffffff";
-    }
+const cur = document.createElement("span");
+cur.className = "skill-current";
+
+cur.textContent = maxMode ? s.max : Math.round(v.base);
+
+if (finalVal >= 100) {
+    cur.style.color = "#ee6b0e";
+}
+
+if (s.value === s.max && s.max < 100 && finalVal < 100) {
+    cur.style.color = "#ffffffff";
+}
+
+// FAVORITE WEAPON: apenas Skill Value
+if (favoriteWeaponHover) {
+    const weaponValue = v.final + (v.base * 0.03);
+
+    cur.textContent = Math.min(110, Math.floor(weaponValue));
+    cur.style.color = "#50d878";
+}
 
 const mx = document.createElement("span");
 mx.className = "skill-max";
@@ -684,9 +702,9 @@ const total = document.createElement("span");
 total.className = "skill-total";
 
 if (v.final >= 100) {
-  total.textContent = Math.min(110, Math.floor(v.final));
+    total.textContent = Math.min(110, Math.floor(v.final));
 } else {
-  total.textContent = "";
+    total.textContent = "";
 }
 
 val.appendChild(cur);
@@ -1197,12 +1215,19 @@ function hideTooltip() {
   tooltip.classList.add("hidden");
 }
 
-/* RESET SHARED: LOAD + RUBBER */
 function resetExtraSelections() {
+
+  // RESET FAVORITE WEAPON +3%
+  favoriteWeaponHover = false;
+  favoriteWeaponLocked = false;
+
   window.dispatchEvent(new Event("skillwhat-reset-favorite-weapon"));
+
   if (typeof window.SkillWhatResetTalents === "function") {
     window.SkillWhatResetTalents();
   }
+
+  renderSkills();
 }
 
 /* ---------------- LOAD ---------------- */
@@ -3071,6 +3096,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!changeBtn || !popup || !closeBtn || !weaponList || !weaponDisplay) return;
 
+    // FAVORITE WEAPON: PREVIEW +3%
+// FAVORITE WEAPON: HOVER + BLOQUEIO COM CLIQUE DIREITO
+
+weaponDisplay.addEventListener("mouseenter", () => {
+    if (!favoriteWeaponLocked) {
+        favoriteWeaponHover = true;
+        renderSkills();
+    }
+});
+
+weaponDisplay.addEventListener("mouseleave", () => {
+    if (!favoriteWeaponLocked) {
+        favoriteWeaponHover = false;
+        renderSkills();
+    }
+});
+
+weaponDisplay.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+
+    favoriteWeaponLocked = !favoriteWeaponLocked;
+
+    // Bloqueado = boost sempre ativo
+    // Desbloqueado = boost desativado
+    favoriteWeaponHover = favoriteWeaponLocked;
+
+    renderSkills();
+});
     // Aproveitar o SVG original da AK-47
     const akSvg = weaponDisplay.querySelector("svg")?.outerHTML || "";
 
