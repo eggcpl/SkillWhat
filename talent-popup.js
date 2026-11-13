@@ -4,6 +4,15 @@
 // 01. TALENT ICONS (SVG)
 // ============================================================
 const talentIcons = {
+    // NOVOS TALENTOS - AGGRESSION
+  breach: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M7 18v-6a5 5 0 1 1 10 0v6"></path><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"></path><path d="M21 12h1"></path><path d="M18.5 4.5 18 5"></path><path d="M2 12h1"></path><path d="M12 2v1"></path><path d="m4.929 4.929.707.707"></path><path d="M12 12v6"></path></svg>`,
+
+  flashalert: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>`,
+
+  // NOVOS TALENTOS - COMPOSURE
+  blindsight: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M13.054 18.946a11 11 0 0 1-2.11 0"></path><path d="M13.054 5.054a11 11 0 0 0-2.11-.001"></path><path d="M17.072 6.274a11 11 0 0 1 1.753 1.173"></path><path d="M18.825 16.552a11 11 0 0 1-1.753 1.174"></path><path d="M2.514 13.303a11 11 0 0 1-.452-.954 1 1 0 0 1 0-.697 11 11 0 0 1 .45-.955"></path><path d="M21.485 10.697a11 11 0 0 1 .453.955 1 1 0 0 1 0 .697 11 11 0 0 1-.453.954"></path><path d="M5.173 7.448a11 11 0 0 1 1.753-1.174"></path><path d="M6.926 17.726a11 11 0 0 1-1.753-1.174"></path><circle cx="12" cy="12" r="3"></circle></svg>`,
+
+  recovery: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
   // SYNERGY: substitui cada SVG individualmente.
   focusfire: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M12 3v5"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M16 12h5"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path><path d="M12 16v5"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M3 12h5"></path><path d="M12 12h.01"></path></svg>`,
   commsboost: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path><path d="M8 12h.01"></path><path d="M12 12h.01"></path><path d="M16 12h.01"></path></svg>`,
@@ -118,14 +127,37 @@ const talentIcons = {
 // ============================================================
 const groups = {
  Weaponscraft:[['SMG Mastery',3,'smg'],['Pistols Mastery',5,'pistols'],['Assault Rifles Mastery',5,'assault'],['Sniper Mastery',3,'sniper'],['Control Mastery',1,'control'],['Hawk Eye',1,'hawk'],['Spray Transfer',1,'spray'],['Precision Mastery',1,'precision']],
- Aggression:[['Point Blank',3,'pointblank'],['Runner',1,'runner'],['Fast Fingers',1,'fastfingers'],['Evasion',5,'evasion'],['Fast Flick',3,'fastflick'],['Hot Start',1,'hotstart'],['Backstabber',5,'backstabber'],['Opening Duel',1,'openingduel']],
- Composure:[['Calmness',5,'calmness'],['Resilient',5,'resilient'],['Patience',1,'patience'],['Bounce Back',5,'bounceback'],['Lone Ranger',3,'loneranger'],['Slow Burn',1,'slowburn'],['Clutch',1,'clutch']],
+ Aggression:[['Point Blank',3,'pointblank'],['Runner',1,'runner'],['Fast Fingers',1,'fastfingers'],['Evasion',5,'evasion'],['Fast Flick',3,'fastflick'],['Hot Start',1,'hotstart'],['Backstabber',5,'backstabber'],['Opening Duel',1,'openingduel'],['Breach',3,'breach'],['Flash Alert',1,'flashalert']],
+ Composure:[['Calmness',5,'calmness'],['Resilient',5,'resilient'],['Patience',1,'patience'],['Bounce Back',5,'bounceback'],['Lone Ranger',3,'loneranger'],['Slow Burn',1,'slowburn'],['Clutch',1,'clutch'],['Blindsight',1,'blindsight'],['Recovery',1,'recovery']],
  Synergy:[['Focus Fire',5,'focusfire'],['Comms Boost',5,'commsboost'],['Team Rhythm',1,'teamrhythm'],['Firing Line',5,'firingline'],['Trade Kill',1,'tradekill']]
 };
 // ============================================================
 // 03. TALENT DESCRIPTIONS
 // ============================================================
 const talentDescriptions = {
+  "Breach": [
+    "For 3 seconds after your flashbang blinds an enemy, gain ",
+    ["1%", "2%", "3%"],
+    " hit chance."
+  ],
+
+  "Flash Alert": [
+    "Flashbangs from you or a teammate blind you ",
+    ["30%"],
+    " less."
+  ],
+
+  "Blindsight": [
+    "While flashed, you turn toward the nearest enemy you can see at ",
+    ["25%"],
+    " of your turn speed instead of 15%. You still can't shoot."
+  ],
+
+  "Recovery": [
+    "For 2 seconds after an enemy flash wears off, your reaction time is ",
+    ["50 ms"],
+    " shorter."
+  ],
   "SMG Mastery": [
   "Reduces leg shots with submachineguns at close range by ",
   ["6%", "12%", "18%", "24%"],
@@ -397,8 +429,8 @@ const talentDescriptions = {
   ]
 };
 
-const prereq={'Precision Mastery':'Hawk Eye','Spray Transfer':'Control Mastery','Evasion':'Runner','Fast Flick':'Fast Fingers','Backstabber':'Evasion','Opening Duel':'Fast Flick','Patience':'Calmness','Slow Burn':'Patience','Clutch':'Lone Ranger','Team Rhythm':'Focus Fire'};
-const minLevel={'Pistols Mastery':2,'SMG Mastery':2,'Assault Rifles Mastery':10,'Sniper Mastery':10,'Control Mastery':15,'Hawk Eye':20,'Precision Mastery':25,'Spray Transfer':25,'Point Blank':2,'Runner':2,'Fast Fingers':10,'Evasion':15,'Fast Flick':15,'Hot Start':15,'Backstabber':20,'Opening Duel':25,'Calmness':2,'Resilient':2,'Patience':10,'Bounce Back':15,'Lone Ranger':15,'Slow Burn':20,'Clutch':25,'Focus Fire':2,'Comms Boost':10,'Firing Line':15,'Team Rhythm':15,'Trade Kill':20};
+const prereq={'Flash Alert':'Breach','Recovery':'Blindsight','Precision Mastery':'Hawk Eye','Spray Transfer':'Control Mastery','Evasion':'Runner','Fast Flick':'Fast Fingers','Backstabber':'Evasion','Opening Duel':'Fast Flick','Patience':'Calmness','Slow Burn':'Patience','Clutch':'Lone Ranger','Team Rhythm':'Focus Fire'};
+const minLevel={'Breach':20,'Flash Alert':25,'Blindsight':20,'Recovery':25,'Pistols Mastery':2,'SMG Mastery':2,'Assault Rifles Mastery':10,'Sniper Mastery':10,'Control Mastery':15,'Hawk Eye':20,'Precision Mastery':25,'Spray Transfer':25,'Point Blank':2,'Runner':2,'Fast Fingers':10,'Evasion':15,'Fast Flick':15,'Hot Start':15,'Backstabber':20,'Opening Duel':25,'Calmness':2,'Resilient':2,'Patience':10,'Bounce Back':15,'Lone Ranger':15,'Slow Burn':20,'Clutch':25,'Focus Fire':2,'Comms Boost':10,'Firing Line':15,'Team Rhythm':15,'Trade Kill':20};
 const ranks={};
 const innateSlots = Array(5).fill(null);
 let innatePickerSlot = -1;
@@ -546,8 +578,8 @@ svg.setAttribute('preserveAspectRatio', 'none');
 
 const lines = [
   // Caixa tracejada → Control Mastery
-`M ${coords[4].x} ${bottom - 10} L ${coords[4].x} ${coords[4].top + 2}`,
-`M ${coords[5].x} ${bottom - 10} L ${coords[5].x} ${coords[5].top + 2}`,
+`M ${coords[4].x} ${bottom - 7.5} L ${coords[4].x} ${coords[4].top}`,
+`M ${coords[5].x} ${bottom - 7.5} L ${coords[5].x} ${coords[5].top}`,
 
   // Control Mastery → Spray Transfer
   `M ${coords[4].x} ${coords[4].bottom}
@@ -569,7 +601,7 @@ function drawAggressionLinks() {
   const grid = overlay.querySelector('.sw-talent-column[data-group="Aggression"] .sw-talent-grid');
   if (!grid) return;
   const nodes = [...grid.querySelectorAll('.sw-talent-node')];
-  if (nodes.length !== 8) return;
+  if (nodes.length !== 10) return;
   let svg = grid.querySelector('.sw-aggression-links');
   if (!svg) {
     svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -597,7 +629,13 @@ const xy = nodes.map(node => {
 svg.setAttribute('height', grid.clientHeight);
 svg.setAttribute('preserveAspectRatio', 'none');
   // Fast Fingers -> Fast Flick; Runner -> Evasion -> Backstabber; Fast Flick -> Opening Duel
-  const edges = [[2,4],[1,3],[3,6],[4,7]];
+  const edges = [
+    [2,4], // Fast Fingers -> Fast Flick
+    [1,3], // Runner -> Evasion
+    [3,6], // Evasion -> Backstabber
+    [4,7], // Fast Flick -> Opening Duel
+    [8,9]  // Breach -> Flash Alert
+  ];
 
 svg.innerHTML = edges.map(([a, b]) => {
   const start = xy[a];
@@ -842,110 +880,263 @@ const swRoleTalentBonuses = {
   clutch: {'Clutch':3.5,'Lone Ranger':2.4,'Calmness':1.4,'Resilient':1.2,'Patience':1.3},
   balanced: {'Precision Mastery':1.2,'Fast Fingers':.8,'Calmness':.7,'Focus Fire':.7}
 };
+
+// Importância dos novos talentos em todos os perfis.
+// Pesos internos do gerador, ajustáveis após testes.
+for (const bonuses of Object.values(swRoleTalentBonuses)) {
+  Object.assign(bonuses, {
+    'Breach': 2.5,
+    'Flash Alert': 8,
+    'Blindsight': 0.75,
+    'Recovery': 6
+  });
+}
 function swBuildBestTalents() {
   const status = overlay.querySelector('#sw-best-talents-status');
-  const snapshot = typeof window.SkillWhatTalentSnapshot === 'function'
-    ? window.SkillWhatTalentSnapshot() : null;
-  if (!snapshot || Object.keys(snapshot).length < 8) {
-    status.textContent = 'Player skills unavailable. Check main script load order.';
+  const snapshot = window.SkillWhatTalentSnapshot?.();
+
+  const skillNames = [
+    'Aim', 'Handling', 'Quickness', 'Determination',
+    'Awareness', 'Teamplay', 'Gamesense', 'Movement'
+  ];
+
+  if (!skillNames.every(skill =>
+    Number.isFinite(snapshot?.[skill]?.final)
+  )) {
+    status.textContent =
+      'Player skills unavailable. Check main script load order.';
     return;
   }
-  const roleWeights = swTalentSkillWeights[selectedPlayerRole] || swTalentSkillWeights.balanced;
-  const roleBonuses = swRoleTalentBonuses[selectedPlayerRole] || {};
-  const names = Object.values(groups).flat().map(t => t[0]);
-  // BEST TALENTS só investe em Assault Rifles Mastery
-const excludedMasteries = new Set([
-  'SMG Mastery',
-  'Pistols Mastery',
-  'Sniper Mastery'
-]);
-  const plan = Object.fromEntries(names.map(name => [name,0]));
-  const limit = budget();
-  // Prioridade absoluta: Assault Rifles Mastery em todas as Roles
-const assaultName = 'Assault Rifles Mastery';
-const assaultPoints = level() >= minLevel[assaultName]
-  ? Math.min(cap(assaultName), limit)
-  : 0;
 
-plan[assaultName] = assaultPoints;
-  const getWeaponPoints = () => weaponMasteries.reduce((s,n)=>s+plan[n],0);
-  function legal(name) {
-    return level() >= (minLevel[name] || 1) && plan[name] < cap(name) &&
-      (!['Control Mastery','Hawk Eye'].includes(name) || getWeaponPoints() >= 5) &&
-      (!prereq[name] || plan[prereq[name]] >= cap(prereq[name]));
-  }
-  function value(name, rank) {
-    const effects = swTalentEffects[name] || {};
-    let result = 0;
-    for (const [skill, impact] of Object.entries(effects)) {
-      const s = snapshot[skill];
-      if (!s) continue;
-      // Prefer the player's stronger specialties while still rewarding weak skills.
-      const specialty = .8 + .4 * Math.min(110,Math.max(0,s.final)) / 110;
-      const remaining = Math.max(0,110-s.final);
-      const headroom = .85 + .15 * remaining / 110;
-      result += impact * roleWeights[skill] * specialty * headroom;
+  // Utilidade estimada no rank máximo, antes dos pré-requisitos.
+  // Estes valores não representam percentagens do jogo.
+  const ratings = {
+    'Assault Rifles Mastery': 8.5,
+    'Control Mastery': 7.5,
+    'Hawk Eye': 3,
+    'Spray Transfer': 7,
+    'Precision Mastery': 9,
+
+    'Point Blank': 8,
+    'Runner': 5,
+    'Fast Fingers': 9,
+    'Evasion': 7,
+    'Fast Flick': 6,
+    'Hot Start': 7,
+    'Backstabber': 3,
+    'Opening Duel': 7,
+    'Breach': 6,
+    'Flash Alert': 8,
+
+    'Calmness': 7,
+    'Resilient': 5,
+    'Patience': 2,
+    'Bounce Back': 4,
+    'Lone Ranger': 3,
+    'Slow Burn': 4,
+    'Clutch': 7,
+    'Blindsight': 2,
+    'Recovery': 6,
+
+    'Focus Fire': 8,
+    'Comms Boost': 4,
+    'Team Rhythm': 6,
+    'Firing Line': 3,
+    'Trade Kill': 7
+  };
+
+  const names = Object.values(groups)
+    .flat()
+    .map(talent => talent[0]);
+
+  const candidates = names.filter(name =>
+    Object.hasOwn(ratings, name)
+  );
+
+  const limit = budget();
+  const playerLevel = level();
+
+  const skills = skillNames.map(skill =>
+    Math.max(0, Math.min(110, snapshot[skill].final))
+  );
+
+  // O gerador continua focado em rifles.
+  // Os cinco pontos de armas vêm de Assault Rifles Mastery.
+  const parents = {
+    ...prereq,
+    'Control Mastery': 'Assault Rifles Mastery',
+    'Hawk Eye': 'Assault Rifles Mastery'
+  };
+
+  const children = Object.fromEntries(
+    candidates.map(name => [name, []])
+  );
+
+  for (const name of candidates) {
+    if (parents[name]) {
+      children[parents[name]].push(name);
     }
-    result += roleBonuses[name] || 0;
-    if (innateOf(name)) result *= 1.12;
-    // Diminishing returns prevent spending all points in one multi-rank talent.
-    return result / (1 + .14 * rank);
   }
-  // Look ahead through prerequisite chains, not only currently unlocked talents.
-  function pathway(name, seen = new Set()) {
-    if (
-        excludedMasteries.has(name) ||
-        seen.has(name) || level() < (minLevel[name] || 1) || plan[name] >= cap(name)) return null;
-    seen.add(name);
-    const steps=[];
-    const req=prereq[name];
-    if(req && plan[req]<cap(req)) {
-      const dependency=pathway(req,new Set(seen));
-      if(!dependency) return null;
-      steps.push(...dependency);
-      const missing=cap(req)-plan[req]-1;
-      for(let i=0;i<missing;i++) steps.push(req);
+
+  function effect(name, rank) {
+    if (rank === 0) return 0;
+
+    const values = talentDescriptions[name][1];
+    const index = Math.min(rank, values.length) - 1;
+
+    return parseFloat(values[index]);
+  }
+
+  function utility(name, rank) {
+    const innate = innateOf(name);
+    const before = effect(name, innate);
+    const after = effect(name, rank + innate);
+    const maximum = effect(name, cap(name));
+
+    if (name === 'Lone Ranger' || name === 'Bounce Back') {
+      // Hipótese atual: ambos os bónus de skills respeitam 110.
+      const gain = skills.reduce((sum, skill) => {
+        const previous = Math.min(
+          110,
+          skill * (1 + before / 100)
+        );
+
+        const next = Math.min(
+          110,
+          skill * (1 + after / 100)
+        );
+
+        return sum + next - previous;
+      }, 0);
+
+      const possible = skills.reduce(
+        (sum, skill) => sum + skill * maximum / 100,
+        0
+      );
+
+      return possible > 0
+        ? ratings[name] * gain / possible
+        : 0;
     }
-    if(['Control Mastery','Hawk Eye'].includes(name)) {
-      let missing=5-getWeaponPoints()-steps.filter(x=>weaponMasteries.includes(x)).length;
-      while(missing>0) {
-       const choice = weaponMasteries.filter(n =>
-  n === 'Assault Rifles Mastery' &&
-  level() >= (minLevel[n] || 1) &&
-  plan[n] + steps.filter(x => x === n).length < cap(n)
-)
-.sort((a, b) => value(b, plan[b]) - value(a, plan[a]))[0];
-        if(!choice)return null;
-        steps.push(choice);missing--;
+
+    // Conta apenas o ganho dos pontos investidos.
+    // O efeito já recebido pelo inato é descontado.
+    return ratings[name] * (after - before) / maximum;
+  }
+
+  // Guarda a melhor distribuição para cada custo exato.
+  function merge(left, right) {
+    const result = [];
+
+    for (let a = 0; a < left.length; a++) {
+      if (!left[a]) continue;
+
+      for (
+        let b = 0;
+        b < right.length && a + b <= limit;
+        b++
+      ) {
+        if (!right[b]) continue;
+
+        const score = left[a].score + right[b].score;
+        const cost = a + b;
+
+        if (!result[cost] || score > result[cost].score) {
+          result[cost] = {
+            score,
+            plan: {
+              ...left[a].plan,
+              ...right[b].plan
+            }
+          };
+        }
       }
     }
-    steps.push(name);
-    return steps;
+
+    return result;
   }
-  let used=assaultPoints;
-  while(used<limit) {
-    let best=null, bestScore=-Infinity;
-    for(const name of names) {
-      const steps=pathway(name);
-      if(!steps || used+steps.length>limit)continue;
-      const simulated={...plan};
-      let score=0, valid=true;
-      for(const step of steps) {
-        if(simulated[step]>=cap(step)){valid=false;break;}
-        score+=value(step,simulated[step]);
-        simulated[step]++;
+
+  function options(name) {
+    const result = [];
+
+    const branches = children[name].map(child => ({
+      name: child,
+      options: options(child)
+    }));
+
+    const maximum =
+      playerLevel >= (minLevel[name] || 1)
+        ? cap(name)
+        : 0;
+
+    for (
+      let rank = 0;
+      rank <= Math.min(maximum, limit);
+      rank++
+    ) {
+      let current = [];
+
+      current[rank] = {
+        score: utility(name, rank),
+        plan: { [name]: rank }
+      };
+
+      for (const branch of branches) {
+        const requiresWeaponPoints = [
+          'Control Mastery',
+          'Hawk Eye'
+        ].includes(branch.name);
+
+        const required = requiresWeaponPoints
+          ? 5
+          : cap(name);
+
+        if (rank >= required) {
+          current = merge(current, branch.options);
+        }
       }
-      if(!valid)continue;
-      const avg=score/steps.length + (steps.length>1 ? value(name,simulated[name]-1)*.18 : 0);
-      if(avg>bestScore){bestScore=avg;best=steps;}
+
+      for (let cost = 0; cost < current.length; cost++) {
+        if (
+          current[cost] &&
+          (
+            !result[cost] ||
+            current[cost].score > result[cost].score
+          )
+        ) {
+          result[cost] = current[cost];
+        }
+      }
     }
-    if(!best)break;
-    for(const name of best){plan[name]++;used++;}
+
+    return result;
   }
-  for(const name of names)ranks[name]=plan[name];
+
+  let plans = [{ score: 0, plan: {} }];
+
+  for (const name of candidates) {
+    if (!parents[name]) {
+      plans = merge(plans, options(name));
+    }
+  }
+
+  let best = plans[0];
+
+  for (const plan of plans) {
+    if (plan && plan.score > best.score + 1e-9) {
+      best = plan;
+    }
+  }
+
+  for (const name of names) {
+    ranks[name] = best.plan[name] || 0;
+  }
+
   validAfterRemove();
   render();
-  status.textContent = `${spent()} / ${limit} points · ${selectedPlayerRole.toUpperCase()}`;
+
+  status.textContent =
+    `${spent()} / ${limit} points · UNIVERSAL`;
 }
 
 // Called by LOAD and RUBBER. Clear allocated talents but preserve manually selected Innates.

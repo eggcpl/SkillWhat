@@ -594,7 +594,7 @@
 }
 
 .sw-weapons-links .sw-weapon-box {
-    transform: translateY(-10px);
+    transform: translateY(-7.5px);
 }
 
 /* Subir Opening Duel */
@@ -1287,4 +1287,156 @@ body > .sw-talent-tooltip {
 .sw-innate-slot[title^="Sniper Mastery"] svg {
     transform: scale(1.5) !important;
     transform-origin: center;
+}
+
+/* =========================================
+   NOVOS TALENTOS - POSICOES FIXAS
+   Mantem todos os talentos antigos
+========================================= */
+
+/* AGGRESSION */
+
+/* Breach: quarta linha, esquerda */
+.sw-talent-column[data-group="Aggression"]
+.sw-talent-node:nth-of-type(9) {
+    grid-column: 1;
+    grid-row: 4;
+}
+
+/* Flash Alert: quinta linha, esquerda */
+.sw-talent-column[data-group="Aggression"]
+.sw-talent-node:nth-of-type(10) {
+    grid-column: 1;
+    grid-row: 5;
+}
+
+/* COMPOSURE */
+
+/* Blindsight: quarta linha, direita */
+.sw-talent-column[data-group="Composure"]
+.sw-talent-node:nth-of-type(8) {
+    grid-column: 3;
+    grid-row: 4;
+}
+
+/* Recovery: quinta linha, direita */
+.sw-talent-column[data-group="Composure"]
+.sw-talent-node:nth-of-type(9) {
+    grid-column: 3;
+    grid-row: 5;
+}
+
+/* Ligacao Blindsight -> Recovery */
+.sw-talent-column[data-group="Composure"]
+.sw-talent-node:nth-of-type(8)::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 27px;
+    background: #268f9f;
+    pointer-events: none;
+}
+
+/* ULTIMA LINHA ALINHADA NAS TRES ARVORES */
+
+.sw-talent-column[data-group="Weaponscraft"] .sw-talent-grid,
+.sw-talent-column[data-group="Aggression"] .sw-talent-grid,
+.sw-talent-column[data-group="Composure"] .sw-talent-grid {
+    grid-template-rows: repeat(5, 55px);
+    row-gap: 17px;
+}
+
+/* Flash Alert na mesma posicao relativa do Precision Mastery */
+.sw-talent-column[data-group="Aggression"]
+.sw-talent-node:nth-of-type(10) {
+    grid-column: 1;
+    grid-row: 5;
+}
+
+/* Ultima linha alinhada, sem deslocamentos individuais */
+.sw-talent-column[data-group="Aggression"]
+.sw-talent-node:nth-of-type(8),
+.sw-talent-column[data-group="Aggression"]
+.sw-talent-node:nth-of-type(10) {
+    transform: none;
+}
+
+/* COMPOSURE - CORRIGIR COMPRIMENTO DAS LIGACOES */
+
+/* Calmness -> Patience */
+.sw-talent-column[data-group="Composure"]
+.sw-talent-node:nth-of-type(1)::after {
+    height: 17px;
+}
+
+/* Patience -> Slow Burn */
+.sw-talent-column[data-group="Composure"]
+.sw-talent-node:nth-of-type(3)::after {
+    height: 89px;
+}
+
+/* Lone Ranger -> Clutch */
+.sw-talent-column[data-group="Composure"]
+.sw-talent-node:nth-of-type(5)::after {
+    height: 89px;
+}
+
+/* Blindsight -> Recovery */
+.sw-talent-column[data-group="Composure"]
+.sw-talent-node:nth-of-type(8)::after {
+    height: 17px;
+}
+
+/* COMPOSURE - ESTENDER LIGACOES 1PX */
+
+.sw-talent-column[data-group="Composure"]
+.sw-talent-node:nth-of-type(1)::after,
+.sw-talent-column[data-group="Composure"]
+.sw-talent-node:nth-of-type(8)::after {
+    height: 18px;
+}
+
+.sw-talent-column[data-group="Composure"]
+.sw-talent-node:nth-of-type(3)::after,
+.sw-talent-column[data-group="Composure"]
+.sw-talent-node:nth-of-type(5)::after {
+    height: 90px;
+}
+
+/* Seletor de talentos inatos — uma linha por categoria */
+.sw-innate-picker-groups {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.sw-innate-picker-group {
+    width: max-content;
+    padding: 6px;
+    border: none;
+    border-radius: 0;
+    background: var(--innate-bg);
+}
+
+.sw-innate-picker-group h4 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: var(--innate-accent);
+}
+
+.sw-innate-picker-grid {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 58px;
+    gap: 8px;
+}
+
+.sw-innate-picker .sw-innate-choice {
+    width: 58px;
+    height: 58px;
 }
