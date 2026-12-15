@@ -170,7 +170,7 @@ const heartBoosts = {
   4: 5,     // Gold
   5: 6,     // Platinum
   6: 8,     // Diamond
-  7: 4,     // Fire Heart
+  7: 6,     // Fire Heart
 };
 const moraleBoosts = { 0: 0, 1: 1, 2: 2, 3: 3 };
 
@@ -2499,7 +2499,7 @@ window.addEventListener("load", () => {
     <li>Expanded Gear Bonus upgrades</li>
     <li> UI customization & progression balancing</li>
     <li>Morale Removed </li> 
-    <li>Add FireHeart 4%</li> 
+    <li>Add FireHeart 6%</li> 
     <li>Mobile Final Fix</li> 
     <li>Fix Mobile and PC Load Function (Implicit Action)</li> 
     <li>Fixed export png - Text wrapping issue</li> 
