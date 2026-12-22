@@ -186,7 +186,7 @@
 
 #gear-popup .gear-bonus-wrap {
   display: flex;
-  align-items: center;
+  align-items: left;
   gap: 5px;
 }
 
@@ -277,4 +277,29 @@
 
 @media (prefers-reduced-motion: reduce) {
   #gear-popup .gear-item { transition: none; }
+}
+
+#gear-popup .gear-boost {
+  font-size: 13px;
+  gap: 2px;
+}
+
+#gear-popup .gear-boost-icon {
+  width: 14px;
+  height: 14px;
+}
+
+#gear-popup .gear-item {
+  min-height: 50px;
+  width: 108px;
+  min-width: 108px;
+  max-width: 108px;
+}
+
+#gear-popup .gear-grid {
+  grid-template-columns: repeat(4, 108px);
+}
+
+#gear-popup .gear-category-row {
+  grid-template-columns: 19px 444px max-content;
 }
