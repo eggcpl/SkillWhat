@@ -1,0 +1,321 @@
+/* Hearts panel — presentation only; existing game calculations live in main.js. */
+#game-popup {
+  width: max-content;
+  height: auto;
+  padding: 0;
+  color: #eee;
+  font-size: 12px;
+}
+
+#game-popup .game-popup-inner {
+  position: relative;
+  box-sizing: border-box;
+  width: 376px;
+  max-width: calc(100vw - 20px);
+  height: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 7px;
+  background: #1c1c1e;
+  border: 1px solid #444447;
+  border-radius: 12px;
+  box-shadow: 0 10px 32px #0009;
+  overflow: visible;
+}
+
+#game-popup .heart-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 0 5px;
+  border-bottom: 1px solid #39393c;
+}
+
+#game-popup #game-drag {
+  position: static;
+  flex: 1;
+  width: auto;
+  height: auto;
+  min-height: 23px;
+  opacity: 1;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  color: #f4eedc;
+  text-align: left;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+#game-popup #game-drag::before {
+  content: "⠿";
+  color: #89898c;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+#game-popup #game-lock-btn {
+  position: static;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #3b3b40;
+  border-radius: 5px;
+  margin: 0;
+  background: #272729;
+  font-size: 13px;
+}
+
+#game-popup .heart-overview {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid #37373b;
+  border-radius: 7px;
+  background: #252528;
+}
+
+#game-popup .heart-games-played,
+#game-popup .game-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: 0;
+  gap: 3px;
+  min-width: 0;
+}
+
+#game-popup .heart-games-played > span,
+#game-popup .game-label,
+#game-popup .heart-career-stats > div > span {
+  color: #aaa9a8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .45px;
+  line-height: 1.15;
+}
+
+#game-popup #games-played {
+  font-size: 25px;
+  line-height: 1;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+#game-popup .game-content {
+  align-items: flex-end;
+}
+
+#game-popup .game-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#game-popup .game-input {
+  box-sizing: border-box;
+  height: 29px;
+  width: 68px;
+  background: #161618;
+  border: 1px solid #4d4d51;
+  border-radius: 5px;
+  padding: 4px 7px;
+  text-align: center;
+  color: #fff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+#game-popup .game-ok {
+  height: 29px;
+  padding: 0 12px;
+  background: #f98218;
+  color: #1b1b1b;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+#game-popup .game-ok:hover {
+  background: #ff9a42;
+}
+
+#game-popup button:focus-visible,
+#game-popup input:focus-visible {
+  outline: 2px solid #f98218;
+  outline-offset: 2px;
+}
+
+#game-popup .heart-career-stats {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 6px;
+}
+
+#game-popup .heart-career-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 7px 10px;
+  background: #232325;
+  border-radius: 6px;
+  border: 1px solid #363639;
+}
+
+#game-popup .heart-career-stats strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f0ede7;
+  white-space: nowrap;
+}
+
+#game-popup #loyal-status[data-loyal="true"] {
+  color: #80e7a1;
+}
+
+#game-popup .heart-milestone-header,
+#game-popup .heart-row {
+  display: grid;
+  grid-template-columns: 34px minmax(74px, .75fr) 50px minmax(106px, 1fr);
+  align-items: center;
+  column-gap: 5px;
+  padding: 0 7px;
+}
+
+#game-popup .heart-milestone-header {
+  font-size: 9px;
+  color: #a4a4a9;
+  letter-spacing: .35px;
+  font-weight: 700;
+}
+
+#game-popup .heart-milestone-header > :last-child,
+#game-popup .heart-season {
+  text-align: right;
+}
+
+#game-popup .game-stats-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#game-popup .heart-row {
+  --heart-accent: #ed6a82;
+  --heart-progress: 0%;
+  position: relative;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  row-gap: 3px;
+  background: #252527;
+  border: 1px solid #36363a;
+  border-radius: 5px;
+}
+
+#game-popup .heart-tier-gold { --heart-accent: #e8c568; }
+#game-popup .heart-tier-plat { --heart-accent: #c5c6cf; }
+#game-popup .heart-tier-diamond { --heart-accent: #65cdf4; }
+
+#game-popup .heart-icon {
+  transform: none;
+  display: block;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1;
+}
+
+#game-popup .heart-tier-tiny .heart-icon { font-size: 11px; }
+#game-popup .heart-tier-small .heart-icon { font-size: 14px; }
+
+#game-popup .heart-label {
+  color: #efede8;
+  font-size: 11px;
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#game-popup .heart-boost {
+  justify-self: start;
+  color: var(--heart-accent);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#game-popup .heart-season {
+  color: #cfced1;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#game-popup .heart-track {
+  grid-column: 2 / -1;
+  height: 3px;
+  background: #3a3a3e;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#game-popup .heart-fill {
+  width: var(--heart-progress);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--heart-accent);
+  transition: width 180ms ease;
+}
+
+#game-popup .heart-row[data-heart-state="reached"] {
+  background: #252d28;
+  border-color: #3b6147;
+}
+#game-popup .heart-row[data-heart-state="reached"] .heart-season::after {
+  content: " Reached";
+}
+#game-popup .heart-row[data-heart-state="unavailable"] .heart-season::after {
+  content: " Not reachable";
+  color: #d4a0a0;
+}
+#game-popup .heart-row[data-heart-state="unavailable"] .heart-fill {
+  opacity: .35;
+}
+#game-popup .max-heart-final {
+  background: #25303a;
+  border: 1px solid #405462;
+  color: #e1eef5;
+  border-radius: 7px;
+  padding: 7px;
+  font-size: 11px;
+  text-align: center;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #game-popup .heart-fill { transition: none; }
+}

@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="talent-popup.css">
     <link rel="stylesheet" href="leadership-tracker.css">
+    <link rel="stylesheet" href="heart-popup.css">
 </head>
 
 <body>
@@ -207,73 +208,83 @@
     </div>
 </div>
 
-<!-- ================= GAME POPUP ================= -->
+<!-- ================= HEART PROGRESSION ================= -->
 <div id="game-popup" class="game-popup hidden">
-        <div class="game-popup-inner">
-
-            <button id="game-drag" class="gear-move-btn">MOVE</button>
-            <button id="game-lock-btn" class="gear-lock-top">🔓</button>
-
-            <div class="game-content">
-
-                <div class="game-row">
-                    <span class="game-label">GAMES:</span>
-                    <input id="game-input" class="game-input" type="number" min="0" max="1000" placeholder="0">
-                    <button id="game-ok" class="game-ok">OK</button>
-                </div>
-            </div>
-
-            <div class="game-stats-grid">
-
-                <div class="left-side">
-                    <div><span>💀</span> RETIRE AT: <strong id="retire-at">S30</strong></div>
-                    <div><span>🎮</span> GAMES PLAYED: <strong id="games-played">0</strong></div>
-                    <div><span>🤝</span> LOYAL: <strong id="loyal-status">NO</strong></div>
-                    
-                </div>
-                <div class="heart-row">
-  <span class="heart-icon heart-small3">❤️</span>
-  <span class="heart-label">50 games → </span>
-  <span class="season-tiny"></span>
-</div>
-                <div class="heart-row">
-                    <span class="heart-icon heart-small2">❤️</span>
-                    <span>100 games → </span>
-                    <span class="season-small"></span>
-                </div>
-
-                <div class="heart-row">
-                    <span class="heart-icon">❤️</span>
-                    <span>200 games → </span>
-                    <span class="season-big">S</span>
-                </div>
-
-                <div class="heart-row">
-                    <span class="heart-icon">💛</span>
-                    <span>400 games → </span>
-                    <span class="season-gold"></span>
-                </div>
-                <div class="heart-row">
-                    <span class="heart-icon">🩶</span>
-                    <span>600 games → </span>
-                    <span class="season-plat"></span>
-                </div>
-
-                <div class="heart-row">
-                    <span class="heart-icon">🩵</span>
-                    <span>800 games → </span>
-                    <span class="season-diamond"></span>
-                </div>
-            </div>
-
-            <div class="max-heart-final">
-                MAX HEART POSSIBLE: <span class="blue-heart">💙</span> (S?)
-            </div>
-
+    <div class="game-popup-inner">
+        <div class="heart-popup-header">
+            <button type="button" id="game-drag" class="gear-move-btn" title="Drag to move">HEART PROGRESSION</button>
+            <button type="button" id="game-lock-btn" class="gear-lock-top" aria-label="Lock or unlock Hearts panel">🔓</button>
         </div>
+
+        <div class="heart-overview">
+            <div class="heart-games-played">
+                <span>GAMES PLAYED</span>
+                <strong id="games-played">0</strong>
+            </div>
+            <div class="game-content">
+                <label class="game-label" for="game-input">SET GAMES</label>
+                <div class="game-row">
+                    <input id="game-input" class="game-input" type="number" min="0" max="1000" placeholder="0">
+                    <button type="button" id="game-ok" class="game-ok">OK</button>
+                </div>
+            </div>
+        </div>
+        <div class="heart-career-stats">
+            <div><span>RETIRE AT</span><strong id="retire-at">—</strong></div>
+            <div><span>LOYAL</span><strong id="loyal-status">NO</strong></div>
+        </div>
+
+        <div class="heart-milestone-header" aria-hidden="true">
+            <span>HEART</span><span>GAMES</span><span>BOOST</span><span>UNLOCK</span>
+        </div>
+        <div class="game-stats-grid">
+                <div class="heart-row heart-tier-tiny">
+                    <span class="heart-icon heart-small3" aria-hidden="true">❤️</span>
+                    <span class="heart-label">50 games</span>
+                    <span class="heart-boost">+0.5%</span>
+                    <span class="heart-season season-tiny">—</span>
+                    <div class="heart-track" aria-hidden="true"><div class="heart-fill"></div></div>
+                </div>
+                <div class="heart-row heart-tier-small">
+                    <span class="heart-icon heart-small2" aria-hidden="true">❤️</span>
+                    <span class="heart-label">100 games</span>
+                    <span class="heart-boost">+1%</span>
+                    <span class="heart-season season-small">—</span>
+                    <div class="heart-track" aria-hidden="true"><div class="heart-fill"></div></div>
+                </div>
+                <div class="heart-row heart-tier-big">
+                    <span class="heart-icon " aria-hidden="true">❤️</span>
+                    <span class="heart-label">200 games</span>
+                    <span class="heart-boost">+3%</span>
+                    <span class="heart-season season-big">—</span>
+                    <div class="heart-track" aria-hidden="true"><div class="heart-fill"></div></div>
+                </div>
+                <div class="heart-row heart-tier-gold">
+                    <span class="heart-icon " aria-hidden="true">💛</span>
+                    <span class="heart-label">400 games</span>
+                    <span class="heart-boost">+5%</span>
+                    <span class="heart-season season-gold">—</span>
+                    <div class="heart-track" aria-hidden="true"><div class="heart-fill"></div></div>
+                </div>
+                <div class="heart-row heart-tier-plat">
+                    <span class="heart-icon " aria-hidden="true">🩶</span>
+                    <span class="heart-label">600 games</span>
+                    <span class="heart-boost">+6%</span>
+                    <span class="heart-season season-plat">—</span>
+                    <div class="heart-track" aria-hidden="true"><div class="heart-fill"></div></div>
+                </div>
+                <div class="heart-row heart-tier-diamond">
+                    <span class="heart-icon " aria-hidden="true">🩵</span>
+                    <span class="heart-label">800 games</span>
+                    <span class="heart-boost">+8%</span>
+                    <span class="heart-season season-diamond">—</span>
+                    <div class="heart-track" aria-hidden="true"><div class="heart-fill"></div></div>
+                </div>
+        </div>
+
+        <div class="max-heart-final">MAX HEART POSSIBLE: —</div>
     </div>
-
-
+</div>
 
 <!-- ================= VERSION ================= -->
 <div class="version-box">
@@ -387,5 +398,6 @@
 </dialog>
 <script src="leadership-engine.js"></script>
 <script src="leadership-tracker.js"></script>
+<script src="heart-popup.js"></script>
 </body>
 </html>
