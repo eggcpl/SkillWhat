@@ -12,6 +12,7 @@
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="talent-popup.css">
+    <link rel="stylesheet" href="leadership-tracker.css">
 </head>
 
 <body>
@@ -198,10 +199,10 @@
         <button id="gear-lock-btn">🔓</button>
         <div class="gear-bonus-global-title">BONUS</div>
 
-        <div class="gear-row"><div id="gear-mousepad" class="gear-grid"></div></div>
-        <div class="gear-row"><div id="gear-mouse" class="gear-grid"></div></div>
-        <div class="gear-row"><div id="gear-keyboard" class="gear-grid"></div></div>
-        <div class="gear-row"><div id="gear-headset" class="gear-grid"></div></div>
+        <div id="gear-mouse" class="gear-category-row"></div>
+        <div id="gear-mousepad" class="gear-category-row"></div>
+        <div id="gear-headset" class="gear-category-row"></div>
+        <div id="gear-keyboard" class="gear-category-row"></div>
 
     </div>
 </div>
@@ -287,6 +288,7 @@
 <div id="mini-tooltip" class="mini-tooltip hidden"></div>
 <script src="main.js"></script>
 <script src="weapons.js"></script>
+<script src="talent-optimizer.js"></script>
 <script src="talent-popup.js"></script>
 <!-- LEADERSHIP -->
 <div class="top-stats">
@@ -294,9 +296,9 @@
   <!-- LEADERSHIP -->
   <div class="leadership-container">
 
-    <div class="leadership-title">
-      LEADERSHIP
-    </div>
+    <button class="leadership-title ls-launch" type="button" id="ls-open" title="Open Leadership Tracker" aria-haspopup="dialog">
+      LEADERSHIP <span aria-hidden="true">↗</span>
+    </button>
 
     <div class="leadership-slider-wrap">
 
@@ -355,5 +357,35 @@
 </div>
 
 
+<dialog id="ls-dialog" aria-labelledby="ls-heading">
+  <div class="ls-header"><div><h2 id="ls-heading">Leadership Tracker</h2><p id="ls-player"></p></div><button type="button" id="ls-close" aria-label="Close Leadership Tracker">✕</button></div>
+  <div class="ls-content">
+    <div class="ls-controls">
+      <label>Season<input id="ls-season" type="number" min="1" max="10000" step="1"></label>
+      <label>Day / 35<input id="ls-day" type="number" min="1" max="35" step="1"></label>
+      <label>Leadership<input id="ls-level" type="number" min="0" max="30" step="1"></label>
+      <label>Current XP / 500<input id="ls-xp" type="number" min="0" max="499.75" step="0.25" value="0"></label>
+      <label>Age<input id="ls-age" type="number" min="15" max="60" step="1"></label>
+      <label>Birthday (day)<input id="ls-birthday" type="number" min="1" max="35" step="1"></label>
+      <label>Retirement age<select id="ls-retire"><option>38</option><option>40</option><option>42</option></select></label>
+      <label class="ls-check"><input id="ls-extra" type="checkbox"><span>★ Extra Leader <strong>+25% XP</strong></span></label>
+    </div>
+    <div class="ls-actions"><label class="ls-check"><input id="ls-today" type="checkbox"> Include today's matches</label><button id="ls-sync" type="button">Use current player</button></div>
+    <div class="ls-stats">
+      <div><small>XP / season</small><strong id="ls-season-xp"></strong></div>
+      <div><small>Next level</small><strong id="ls-next"></strong></div>
+      <div><small>Leadership 30</small><strong id="ls-target"></strong><span id="ls-target-sub"></span></div>
+      <div><small>At retirement</small><strong id="ls-at-retire"></strong><span id="ls-retire-sub"></span></div>
+    </div>
+    <div class="ls-progress" aria-label="Progress towards next level"><div id="ls-progress-bar"></div></div><p class="ls-progress-label" id="ls-progress-label"></p>
+    <div class="ls-chart-head"><h3>Career progression</h3><div class="ls-legend"><span class="ls-line-normal">Normal</span><span class="ls-line-extra">Extra Leader</span><span class="ls-line-retire">Retirement</span></div></div>
+    <div class="ls-chart-wrap"><svg id="ls-chart" viewBox="0 0 760 220" role="img" aria-label="Leadership level by season, with and without Extra Leader"></svg></div>
+    <div class="ls-details"><section><h3>Level milestones</h3><div class="ls-table-wrap"><table><thead><tr><th>LS</th><th>Boost</th><th>Season / day</th><th>Age</th></tr></thead><tbody id="ls-milestones"></tbody></table></div></section><section><h3>Season calendar</h3><div class="ls-calendar" id="ls-calendar"></div><p class="ls-note">18 League · 26 Ladder · 9 official tournament matches. No playoffs or extra Swiss matches.</p></section></div>
+    <p class="ls-note">Forecast assumes the player leads every scheduled match. Fractional XP accumulates. Career projection stops before the retirement birthday. Today is excluded unless selected.</p>
+    <div class="ls-footer"><button type="button" id="ls-apply">Apply Leadership to player</button></div>
+  </div>
+</dialog>
+<script src="leadership-engine.js"></script>
+<script src="leadership-tracker.js"></script>
 </body>
 </html>

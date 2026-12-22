@@ -432,6 +432,8 @@ const talentDescriptions = {
 const prereq={'Flash Alert':'Breach','Recovery':'Blindsight','Precision Mastery':'Hawk Eye','Spray Transfer':'Control Mastery','Evasion':'Runner','Fast Flick':'Fast Fingers','Backstabber':'Evasion','Opening Duel':'Fast Flick','Patience':'Calmness','Slow Burn':'Patience','Clutch':'Lone Ranger','Team Rhythm':'Focus Fire'};
 const minLevel={'Breach':20,'Flash Alert':25,'Blindsight':20,'Recovery':25,'Pistols Mastery':2,'SMG Mastery':2,'Assault Rifles Mastery':10,'Sniper Mastery':10,'Control Mastery':15,'Hawk Eye':20,'Precision Mastery':25,'Spray Transfer':25,'Point Blank':2,'Runner':2,'Fast Fingers':10,'Evasion':15,'Fast Flick':15,'Hot Start':15,'Backstabber':20,'Opening Duel':25,'Calmness':2,'Resilient':2,'Patience':10,'Bounce Back':15,'Lone Ranger':15,'Slow Burn':20,'Clutch':25,'Focus Fire':2,'Comms Boost':10,'Firing Line':15,'Team Rhythm':15,'Trade Kill':20};
 const ranks={};
+const pinnedRanks={};
+let pinMode=false;
 const innateSlots = Array(5).fill(null);
 let innatePickerSlot = -1;
 const innateOf = name => innateSlots.includes(name) ? 1 : 0;
@@ -496,7 +498,7 @@ overlay.innerHTML=`<div class="sw-talent-modal" role="dialog" aria-modal="true" 
     A versatile playstyle that balances aggression, survival and teamwork.
 </div>
 </div>
-<div class="sw-best-talents-row"><button type="button" id="sw-best-talents">Generate Best Talents</button><span id="sw-best-talents-status" aria-live="polite"></span></div><div class="sw-innate-picker" id="sw-innate-picker" hidden></div><div class="sw-talent-help">Special thanks to <span style="color: #ffcf4b;">wuzzle</span> for his help and support.</div></div>`;
+<div class="sw-best-talents-row"><div class="sw-optimizer-controls"><label for="sw-optimizer-weapon">Weapon</label><select id="sw-optimizer-weapon" aria-label="Weapon for talent optimization"><option value="auto">Auto (Favorite / AK-47)</option><optgroup label="Rifles"><option>AK-47</option><option>M4A1</option><option>Galil</option><option>Famas</option></optgroup><optgroup label="Snipers"><option>AWP</option><option value="SSG 08">SSG 08</option></optgroup><optgroup label="SMGs"><option>MP5</option><option>MP9</option><option>MAC-10</option></optgroup><optgroup label="Pistols"><option>Glock</option><option value="P200">P2000</option><option value="Dual Barretas">Dual Berettas</option><option value="Deagle">Desert Eagle</option></optgroup></select><button type="button" id="sw-pin-mode" aria-pressed="false" title="Lock the current rank of selected talents for generation">🔒 Lock</button></div><button type="button" id="sw-best-talents" title="Generate the best estimated build for the selected weapon and role">Generate Best Talents</button><span id="sw-best-talents-status" aria-live="polite"></span></div><div class="sw-innate-picker" id="sw-innate-picker" hidden></div><div class="sw-talent-help">Special thanks to <span style="color: #ffcf4b;">wuzzle</span> for his help and support.</div></div>`;
 
 // ===== VALIDATION =====
 function validAfterRemove() {
@@ -709,6 +711,7 @@ function showTalentTooltip(e,name,max){
   const value = data ? data[1][Math.min(Math.max(rank,1)-1,data[1].length-1)] : '';
   const safe = str => String(str).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   talentTooltip.innerHTML = `<div class="sw-tooltip-head"><strong>${safe(name)}</strong><span>${rank}/${max}</span></div>`+
+    (Object.hasOwn(pinnedRanks,name) ? `<div class="sw-tooltip-require">Locked at ${pinnedRanks[name]} paid point(s)</div>` : '')+
     (missingLevel ? `<div class="sw-tooltip-require">Requires level ${requiredLevel}</div>` : '')+
     (missingPrereq ? `<div class="sw-tooltip-require">Requires ${safe(req)} maxed</div>` : '')+
     (missingWeaponPoints ? `<div class="sw-tooltip-require">Requires 5 Weapon Mastery points</div>` : '')+
@@ -721,7 +724,7 @@ function showTalentTooltip(e,name,max){
 
 // ===== MAIN RENDER =====
 function render(){hideTalentTooltip();const root=overlay.querySelector('#sw-talent-columns');root.replaceChildren();overlay.querySelector('#sw-talent-points').textContent=`LEVEL ${level()}  ·  POINTS LEFT ${Math.max(0,budget()-spent())}`;
-for(const [group,items] of Object.entries(groups)){const col=document.createElement('section');col.className='sw-talent-column';col.dataset.group=group;const h=document.createElement('h3');h.textContent=group;col.appendChild(h);const grid=document.createElement('div');grid.className='sw-talent-grid';for(const [name,max,icon] of items){const n=ranks[name]||0;const innate=innateOf(name);const allowed=eligible(name);const btn=document.createElement('button');btn.type='button';btn.className='sw-talent-node'+(n?' sw-active':'')+(innate?' sw-innate':'')+(!allowed?' sw-locked':'');btn.innerHTML=`<span class="sw-talent-icon"></span><span class="sw-talent-rank">${n+innate}/${max+innate}</span>`;const iconElement = btn.querySelector('.sw-talent-icon');
+for(const [group,items] of Object.entries(groups)){const col=document.createElement('section');col.className='sw-talent-column';col.dataset.group=group;const h=document.createElement('h3');h.textContent=group;col.appendChild(h);const grid=document.createElement('div');grid.className='sw-talent-grid';for(const [name,max,icon] of items){const n=ranks[name]||0;const innate=innateOf(name);const allowed=eligible(name);const btn=document.createElement('button');btn.type='button';btn.className='sw-talent-node'+(n?' sw-active':'')+(innate?' sw-innate':'')+(!allowed?' sw-locked':'')+(Object.hasOwn(pinnedRanks,name)?' sw-talent-pinned':'');btn.setAttribute('aria-label',`${name}: ${n+innate}/${max+innate}${Object.hasOwn(pinnedRanks,name)?', locked':''}`);btn.dataset.talent=name;btn.innerHTML=`<span class="sw-talent-icon"></span><span class="sw-talent-rank">${n+innate}/${max+innate}</span>${Object.hasOwn(pinnedRanks,name)?'<span class="sw-pin-indicator" aria-hidden="true">🔒</span>':''}`;const iconElement = btn.querySelector('.sw-talent-icon');
 
 if (talentIcons[icon]) {
   iconElement.innerHTML = talentIcons[icon];
@@ -734,7 +737,7 @@ if (talentIcons[icon]) {
   if (svg) { svg.style.width = '85%'; svg.style.height = '85%'; svg.style.maxWidth = '44px'; svg.style.maxHeight = '44px'; }
 } else {
   iconElement.textContent = icon;
-}btn.addEventListener('click',()=>{if(!eligible(name)||n>=max||spent()>=budget())return;ranks[name]=n+1;render()});btn.addEventListener('contextmenu',e=>{e.preventDefault();if(!n)return;ranks[name]=n-1;validAfterRemove();render()});btn.addEventListener('pointerenter',e=>showTalentTooltip(e,name,max));btn.addEventListener('pointermove',moveTalentTooltip);btn.addEventListener('pointerleave',hideTalentTooltip);btn.addEventListener('blur',hideTalentTooltip);grid.appendChild(btn);}col.appendChild(grid);root.appendChild(col);}
+}btn.addEventListener('click',()=>{if(pinMode){if(Object.hasOwn(pinnedRanks,name))delete pinnedRanks[name];else if(n>0)pinnedRanks[name]=n;else{setTalentStatus('Add at least one point before locking.');return;}render();return;}if(Object.hasOwn(pinnedRanks,name)){setTalentStatus('Unlock this talent to edit it.');return;}if(!eligible(name)||n>=max||spent()>=budget())return;ranks[name]=n+1;clearTalentStatus();render()});btn.addEventListener('contextmenu',e=>{e.preventDefault();if(pinMode)return;if(Object.hasOwn(pinnedRanks,name)){setTalentStatus('Unlock this talent to edit it.');return;}if(!n)return;const previous={...ranks};ranks[name]=n-1;validAfterRemove();if(Object.entries(pinnedRanks).some(([t,rank])=>ranks[t]!==rank)){for(const k of Object.keys(ranks))delete ranks[k];Object.assign(ranks,previous);setTalentStatus('Unlock dependent talents first.');}else clearTalentStatus();render()});btn.addEventListener('pointerenter',e=>showTalentTooltip(e,name,max));btn.addEventListener('pointermove',moveTalentTooltip);btn.addEventListener('pointerleave',hideTalentTooltip);btn.addEventListener('blur',hideTalentTooltip);grid.appendChild(btn);}col.appendChild(grid);root.appendChild(col);}
 renderInnateSlots();
 requestAnimationFrame(() => {
     drawTalentLinks();
@@ -782,7 +785,7 @@ function openInnatePicker(index){
   const heading=document.createElement('strong');heading.textContent=`Innate slot ${index+1}`;head.appendChild(heading);
   const actions=document.createElement('div');
   const remove=document.createElement('button');remove.type='button';remove.textContent='REMOVE';remove.disabled=!innateSlots[index];
-  remove.addEventListener('click',()=>{innateSlots[index]=null;closeInnatePicker();render()});actions.appendChild(remove);
+  remove.addEventListener('click',()=>{innateSlots[index]=null;clearTalentStatus();closeInnatePicker();render()});actions.appendChild(remove);
   const close=document.createElement('button');close.type='button';close.textContent='✕';close.addEventListener('click',closeInnatePicker);actions.appendChild(close);
   head.appendChild(actions);picker.appendChild(head);
   const categories=document.createElement('div');categories.className='sw-innate-picker-groups';
@@ -795,7 +798,7 @@ function openInnatePicker(index){
       button.title=name;button.setAttribute('aria-label',name);button.disabled=innateSlots.includes(name)&&innateSlots[index]!==name;
       if(innateSlots[index]===name)button.classList.add('sw-selected');
       button.appendChild(makeInnateIcon(icon));
-      button.addEventListener('click',()=>{innateSlots[index]=name;closeInnatePicker();render()});grid.appendChild(button);
+      button.addEventListener('click',()=>{innateSlots[index]=name;clearTalentStatus();closeInnatePicker();render()});grid.appendChild(button);
     }
     section.appendChild(grid);categories.appendChild(section);
   }
@@ -818,6 +821,7 @@ overlay.addEventListener('click', (event) => {
     if (!btn) return;
 
     selectedPlayerRole = btn.dataset.role;
+    clearTalentStatus();
     const roleDescriptions = {
     entry: 'Aggressive playstyle focused on winning opening duels, speed and accuracy.',
     team: 'Team-oriented playstyle focused on communication, coordination and trade kills.',
@@ -851,303 +855,35 @@ roleName.style.color = getComputedStyle(btn)
 // ============================================================
 // BEST TALENTS: role-aware, skill-aware, dependency-aware planner
 // ============================================================
-const swTalentSkillWeights = {
-  entry:    {Aim:1.40,Handling:1.12,Quickness:1.48,Determination:1.20,Awareness:.80,Teamplay:.48,Gamesense:.72,Movement:1.12},
-  team:     {Aim:1.00,Handling:.95,Quickness:1.00,Determination:.90,Awareness:1.18,Teamplay:1.55,Gamesense:1.38,Movement:.95},
-  clutch:   {Aim:1.18,Handling:1.05,Quickness:1.12,Determination:1.45,Awareness:1.20,Teamplay:.50,Gamesense:1.32,Movement:1.10},
-  balanced: {Aim:1.20,Handling:1.05,Quickness:1.30,Determination:1.25,Awareness:.85,Teamplay:1.10,Gamesense:1.15,Movement:1.15}
-};
-const swTalentEffects = {
-  'SMG Mastery': {Handling:1,Quickness:.5}, 'Pistols Mastery': {Aim:.9,Handling:.7},
-  'Assault Rifles Mastery': {Aim:1,Handling:.9}, 'Sniper Mastery': {Aim:1.2,Awareness:.6},
-  'Control Mastery': {Handling:1.4,Aim:.4}, 'Hawk Eye': {Aim:1.3,Awareness:.8},
-  'Spray Transfer': {Aim:1.3,Quickness:.6}, 'Precision Mastery': {Aim:1.7},
-  'Point Blank': {Aim:.9,Quickness:.8}, 'Runner': {Movement:1.4,Quickness:.6},
-  'Fast Fingers': {Quickness:1.5,Handling:.7}, 'Evasion': {Movement:1.3,Awareness:.5},
-  'Fast Flick': {Quickness:1.5,Aim:.9}, 'Hot Start': {Determination:1.1,Quickness:1},
-  'Backstabber': {Movement:1.1,Gamesense:1.1}, 'Opening Duel': {Aim:1.5,Quickness:1.4},
-  'Calmness': {Determination:1.4,Gamesense:.5}, 'Resilient': {Determination:1.3,Awareness:.5},
-  'Patience': {Gamesense:1.3,Awareness:.7}, 'Bounce Back': {Determination:1.4,Gamesense:.5},
-  'Lone Ranger': {Determination:1.1,Gamesense:1,Awareness:.4},
-  'Slow Burn': {Determination:1,Gamesense:1.1}, 'Clutch': {Determination:1.5,Gamesense:1.2},
-  'Focus Fire': {Teamplay:1.4,Aim:.6}, 'Comms Boost': {Teamplay:1.4,Awareness:.7},
-  'Team Rhythm': {Teamplay:1.6,Gamesense:.7}, 'Firing Line': {Teamplay:1.1,Aim:.8},
-  'Trade Kill': {Teamplay:1.4,Quickness:.8}
-};
-const swRoleTalentBonuses = {
-  entry: {'Opening Duel':3,'Fast Flick':1.7,'Hot Start':1.8,'Point Blank':1.5,'Fast Fingers':1.2},
-  team: {'Team Rhythm':3,'Focus Fire':1.9,'Comms Boost':1.8,'Trade Kill':2.4,'Firing Line':1.5},
-  clutch: {'Clutch':3.5,'Lone Ranger':2.4,'Calmness':1.4,'Resilient':1.2,'Patience':1.3},
-  balanced: {'Precision Mastery':1.2,'Fast Fingers':.8,'Calmness':.7,'Focus Fire':.7}
-};
-
-// Importância dos novos talentos em todos os perfis.
-// Pesos internos do gerador, ajustáveis após testes.
-for (const bonuses of Object.values(swRoleTalentBonuses)) {
-  Object.assign(bonuses, {
-    'Breach': 2.5,
-    'Flash Alert': 8,
-    'Blindsight': 0.75,
-    'Recovery': 6
-  });
-}
-function swBuildBestTalents() {
-  const status = overlay.querySelector('#sw-best-talents-status');
-  const snapshot = window.SkillWhatTalentSnapshot?.();
-
-  const skillNames = [
-    'Aim', 'Handling', 'Quickness', 'Determination',
-    'Awareness', 'Teamplay', 'Gamesense', 'Movement'
-  ];
-
-  if (!skillNames.every(skill =>
-    Number.isFinite(snapshot?.[skill]?.final)
-  )) {
-    status.textContent =
-      'Player skills unavailable. Check main script load order.';
-    return;
-  }
-
-  // Utilidade estimada no rank máximo, antes dos pré-requisitos.
-  // Estes valores não representam percentagens do jogo.
-  const ratings = {
-    'Assault Rifles Mastery': 8.5,
-    'Control Mastery': 7.5,
-    'Hawk Eye': 3,
-    'Spray Transfer': 7,
-    'Precision Mastery': 9,
-
-    'Point Blank': 8,
-    'Runner': 5,
-    'Fast Fingers': 9,
-    'Evasion': 7,
-    'Fast Flick': 6,
-    'Hot Start': 7,
-    'Backstabber': 3,
-    'Opening Duel': 7,
-    'Breach': 6,
-    'Flash Alert': 8,
-
-    'Calmness': 7,
-    'Resilient': 5,
-    'Patience': 2,
-    'Bounce Back': 4,
-    'Lone Ranger': 3,
-    'Slow Burn': 4,
-    'Clutch': 7,
-    'Blindsight': 2,
-    'Recovery': 6,
-
-    'Focus Fire': 8,
-    'Comms Boost': 4,
-    'Team Rhythm': 6,
-    'Firing Line': 3,
-    'Trade Kill': 7
-  };
-
-  const names = Object.values(groups)
-    .flat()
-    .map(talent => talent[0]);
-
-  const candidates = names.filter(name =>
-    Object.hasOwn(ratings, name)
-  );
-
-  const limit = budget();
-  const playerLevel = level();
-
-  const skills = skillNames.map(skill =>
-    Math.max(0, Math.min(110, snapshot[skill].final))
-  );
-
-  // O gerador continua focado em rifles.
-  // Os cinco pontos de armas vêm de Assault Rifles Mastery.
-  const parents = {
-    ...prereq,
-    'Control Mastery': 'Assault Rifles Mastery',
-    'Hawk Eye': 'Assault Rifles Mastery'
-  };
-
-  const children = Object.fromEntries(
-    candidates.map(name => [name, []])
-  );
-
-  for (const name of candidates) {
-    if (parents[name]) {
-      children[parents[name]].push(name);
-    }
-  }
-
-  function effect(name, rank) {
-    if (rank === 0) return 0;
-
-    const values = talentDescriptions[name][1];
-    const index = Math.min(rank, values.length) - 1;
-
-    return parseFloat(values[index]);
-  }
-
-  function utility(name, rank) {
-    const innate = innateOf(name);
-    const before = effect(name, innate);
-    const after = effect(name, rank + innate);
-    const maximum = effect(name, cap(name));
-
-    if (name === 'Lone Ranger' || name === 'Bounce Back') {
-      // Hipótese atual: ambos os bónus de skills respeitam 110.
-      const gain = skills.reduce((sum, skill) => {
-        const previous = Math.min(
-          110,
-          skill * (1 + before / 100)
-        );
-
-        const next = Math.min(
-          110,
-          skill * (1 + after / 100)
-        );
-
-        return sum + next - previous;
-      }, 0);
-
-      const possible = skills.reduce(
-        (sum, skill) => sum + skill * maximum / 100,
-        0
-      );
-
-      return possible > 0
-        ? ratings[name] * gain / possible
-        : 0;
-    }
-
-    // Conta apenas o ganho dos pontos investidos.
-    // O efeito já recebido pelo inato é descontado.
-    return ratings[name] * (after - before) / maximum;
-  }
-
-  // Guarda a melhor distribuição para cada custo exato.
-  function merge(left, right) {
-    const result = [];
-
-    for (let a = 0; a < left.length; a++) {
-      if (!left[a]) continue;
-
-      for (
-        let b = 0;
-        b < right.length && a + b <= limit;
-        b++
-      ) {
-        if (!right[b]) continue;
-
-        const score = left[a].score + right[b].score;
-        const cost = a + b;
-
-        if (!result[cost] || score > result[cost].score) {
-          result[cost] = {
-            score,
-            plan: {
-              ...left[a].plan,
-              ...right[b].plan
-            }
-          };
-        }
-      }
-    }
-
-    return result;
-  }
-
-  function options(name) {
-    const result = [];
-
-    const branches = children[name].map(child => ({
-      name: child,
-      options: options(child)
-    }));
-
-    const maximum =
-      playerLevel >= (minLevel[name] || 1)
-        ? cap(name)
-        : 0;
-
-    for (
-      let rank = 0;
-      rank <= Math.min(maximum, limit);
-      rank++
-    ) {
-      let current = [];
-
-      current[rank] = {
-        score: utility(name, rank),
-        plan: { [name]: rank }
-      };
-
-      for (const branch of branches) {
-        const requiresWeaponPoints = [
-          'Control Mastery',
-          'Hawk Eye'
-        ].includes(branch.name);
-
-        const required = requiresWeaponPoints
-          ? 5
-          : cap(name);
-
-        if (rank >= required) {
-          current = merge(current, branch.options);
-        }
-      }
-
-      for (let cost = 0; cost < current.length; cost++) {
-        if (
-          current[cost] &&
-          (
-            !result[cost] ||
-            current[cost].score > result[cost].score
-          )
-        ) {
-          result[cost] = current[cost];
-        }
-      }
-    }
-
-    return result;
-  }
-
-  let plans = [{ score: 0, plan: {} }];
-
-  for (const name of candidates) {
-    if (!parents[name]) {
-      plans = merge(plans, options(name));
-    }
-  }
-
-  let best = plans[0];
-
-  for (const plan of plans) {
-    if (plan && plan.score > best.score + 1e-9) {
-      best = plan;
-    }
-  }
-
-  for (const name of names) {
-    ranks[name] = best.plan[name] || 0;
-  }
-
-  validAfterRemove();
-  render();
-
-  status.textContent =
-    `${spent()} / ${limit} points · UNIVERSAL`;
+const optimizerTalents=Object.fromEntries(Object.values(groups).flat().map(([name,max])=>[name,{max,level:minLevel[name]||1,values:talentDescriptions[name][1]}]));
+const setTalentStatus=(message)=>{overlay.querySelector('#sw-best-talents-status').textContent=message};
+const clearTalentStatus=()=>setTalentStatus('');
+function updatePinMode(){const btn=overlay.querySelector('#sw-pin-mode');btn.setAttribute('aria-pressed',String(pinMode));btn.textContent=pinMode?'🔒 Done':'🔒 Lock';overlay.classList.toggle('sw-pin-mode',pinMode)}
+function resetPins(){for(const k of Object.keys(pinnedRanks))delete pinnedRanks[k];pinMode=false;updatePinMode()}
+function favoriteForOptimizer(){return document.getElementById('favorite-weapon-select')?.dataset.favoriteWeapon||null}
+function selectedOptimizerWeapon(){const chosen=overlay.querySelector('#sw-optimizer-weapon').value;return chosen==='auto'?(window.SkillWhatTalentOptimizer.knownWeapon(favoriteForOptimizer())||'AK-47'):chosen}
+function swBuildBestTalents(){
+  const snapshot=window.SkillWhatTalentSnapshot?.();const optimizer=window.SkillWhatTalentOptimizer;
+  if(!optimizer||!['Aim','Handling','Quickness','Determination','Awareness','Teamplay','Gamesense','Movement'].every(n=>Number.isFinite(snapshot?.[n]?.final))){setTalentStatus('Player skills unavailable.');return;}
+  const result=optimizer.plan({talents:optimizerTalents,prereq,masteries:weaponMasteries,unlocks:['Control Mastery','Hawk Eye'],level:level(),budget:budget(),snapshot,weapon:selectedOptimizerWeapon(),favorite:favoriteForOptimizer(),role:selectedPlayerRole,innates:innateSlots.filter(Boolean),locks:pinnedRanks});
+  if(!result){setTalentStatus('Locked talents exceed the available points or requirements. Unlock some and try again.');return;}
+  for(const name of Object.keys(optimizerTalents))ranks[name]=result.ranks[name];
+  pinMode=false;updatePinMode();render();
+  const labels={balanced:'Balanced',entry:'Entry',team:'Team Player',clutch:'Clutch'};
+  setTalentStatus(`${result.spent} / ${budget()} points · ${result.weapon} · ${labels[result.role]}`);
 }
 
 // Called by LOAD and RUBBER. Clear allocated talents but preserve manually selected Innates.
 window.SkillWhatResetTalents = function () {
   for (const key of Object.keys(ranks)) delete ranks[key];
+  resetPins();
+  overlay.querySelector('#sw-optimizer-weapon').value='auto';
   closeInnatePicker();
   const status = overlay.querySelector('#sw-best-talents-status');
   if (status) status.textContent = '';
   render();
 };
 
-function init(){document.body.appendChild(overlay);document.body.appendChild(talentTooltip);window.addEventListener('resize',drawTalentLinks);document.getElementById('sw-talent-close').addEventListener('click',close);document.getElementById('sw-best-talents').addEventListener('click',swBuildBestTalents);document.getElementById('sw-talent-reset').addEventListener('click',()=>{for(const k of Object.keys(ranks))delete ranks[k];innateSlots.fill(null);closeInnatePicker();render()});overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});const xp=document.querySelector('.experience-container');if(xp){xp.addEventListener('click',open);xp.style.cursor='pointer';}else console.warn('SkillWhat: .experience-container não encontrada');if(xpNode()){new MutationObserver(()=>{if(!overlay.classList.contains('sw-talent-hidden'))render()}).observe(xpNode(),{childList:true,characterData:true,subtree:true})}}
+function init(){document.body.appendChild(overlay);document.body.appendChild(talentTooltip);window.addEventListener('resize',drawTalentLinks);document.getElementById('sw-talent-close').addEventListener('click',close);document.getElementById('sw-best-talents').addEventListener('click',swBuildBestTalents);overlay.querySelector('#sw-pin-mode').addEventListener('click',()=>{pinMode=!pinMode;updatePinMode();setTalentStatus(pinMode?'Click allocated talents to lock or unlock their rank.':'');});overlay.querySelector('#sw-optimizer-weapon').addEventListener('change',clearTalentStatus);document.getElementById('sw-talent-reset').addEventListener('click',()=>{for(const k of Object.keys(ranks))delete ranks[k];innateSlots.fill(null);resetPins();clearTalentStatus();closeInnatePicker();render()});overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});const xp=document.querySelector('.experience-container');if(xp){xp.addEventListener('click',open);xp.style.cursor='pointer';}else console.warn('SkillWhat: .experience-container não encontrada');if(xpNode()){new MutationObserver(()=>{if(!overlay.classList.contains('sw-talent-hidden')){clearTalentStatus();render()}}).observe(xpNode(),{childList:true,characterData:true,subtree:true})}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

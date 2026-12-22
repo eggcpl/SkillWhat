@@ -1736,134 +1736,96 @@ pointer-events: auto;
 
 /* ===== GEAR BONUS RIGHT COLUMN ===== */
 
+#gear-popup .gear-popup-inner {
+  width: max-content;
+  padding: 20px 12px 8px;
+}
 
-
-.gear-grid {
+#gear-popup .gear-category-row {
   display: grid;
-  grid-template-columns: repeat(4,px);
-  gap: 2px;
+  grid-template-columns: 18px 380px max-content;
+  gap: 12px;
   align-items: center;
-  justify-content: center;
-  flex: unset;
+  width: auto;
+}
+
+#gear-popup .gear-row-icon {
+  position: static;
+  margin: 0;
+  justify-self: center;
+}
+
+#gear-popup .gear-grid {
+  grid-template-columns: repeat(4, 92px);
+  gap: 4px;
 }
 
 .gear-bonus-wrap {
-  width: 58px;
-  margin-left: 145px;
-
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-
-  position: relative;
-  top: px;
+  min-width: 0;
+  gap: 5px;
 }
 
 .gear-bonus-global-title {
-  position: absolute;
-
-  top: 25px;
-  right: 30px;
-
   color: #ede3aa;
-
   font-size: 10px;
   font-weight: 800;
-
-  pointer-events: none;
+  align-self: flex-end;
+  box-sizing: border-box;
+  width: auto;
+  margin-right: 58px;
+  text-align: center;
+  margin-bottom: -6px;
 }
 
-.gear-bonus-btn {
-  width: 40px;
-  height: 40px;
-  opacity: 90%;
-
-  border-radius: 10%;
-  border: 1px solid #324130;
-  background: #161616;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  color: #ffffff;
-  font-size: 24px;
-  font-weight: 900;
+/* Compact, suffix-only box next to the original gear cards. */
+#gear-popup .gear-variant-select {
+  box-sizing: border-box;
+  width: auto;
+  flex: 0 0 auto;
+  field-sizing: fixed;
+  min-width: 0;
+  height: 28px;
+  padding: 2px 3px;
+  border: 1px solid #d5d5d5;
+  border-radius: 2px;
+  background: #fff;
+  color: #1b1b1b;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
   cursor: pointer;
+  color-scheme: light;
 }
 
-.gear-bonus-btn:hover {
-  filter: brightness(1.25);
+#gear-popup .gear-variant-select:focus-visible {
+  outline: 2px solid #ff8b1a;
+  outline-offset: 2px;
 }
 
-.gear-bonus-icon {
-  width: 18px;
-  height: 18px;
+#gear-popup .gear-variant-select:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.gear-variant-bonus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 0 36px;
+  gap: 3px;
+  color: #7dff6b;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.gear-variant-bonus-icon {
+  width: 15px;
+  height: 15px;
   object-fit: contain;
   filter: brightness(0) saturate(100%) invert(84%) sepia(51%) saturate(749%) hue-rotate(41deg) brightness(100%) contrast(103%);
-}
-
-.gear-bonus-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  gap: 1px;
-}
-
-.gear-bonus-value {
-  font-size: 12px;
-  font-weight: 100;
-
-  color: #7dff6b;
-
-  line-height: 1;
-}
-.gear-bonus-wrap {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-}
-
-.gear-bonus-arrows {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.gear-bonus-arrow {
-  background: transparent;
-  border: none;
-  color: #bfbfbf;
-  font-size: 16px;
-  line-height: 12px;
-  cursor: pointer;
-  padding: 0;
-}
-
-.gear-bonus-arrow.up:hover {
-  color: #128e01;
-}
-
-.gear-bonus-arrow.down:hover {
-  color: #c00303;
-}
-
-.gear-bonus-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.gear-bonus-value {
-  color: #7dff6b;
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1;
 }
 
 .leadership-container {

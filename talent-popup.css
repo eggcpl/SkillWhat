@@ -1440,3 +1440,13 @@ body > .sw-talent-tooltip {
     width: 58px;
     height: 58px;
 }
+/* Compact optimizer controls: no change to the original talent grid. */
+.sw-optimizer-controls{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;flex-wrap:wrap;font-size:11px;color:#c5c5c5}
+.sw-optimizer-controls select,.sw-optimizer-controls button{font:inherit;color:#eee;background:#262626;border:1px solid #67604d;border-radius:6px;padding:5px 7px;min-height:28px;max-width:100%}
+.sw-optimizer-controls button{cursor:pointer;white-space:nowrap} .sw-optimizer-controls button[aria-pressed="true"]{border-color:#f5ce66;background:#453717;color:#ffd14b}
+.sw-talent-node.sw-talent-pinned{outline:2px solid #ffd14b;outline-offset:2px}
+.sw-pin-indicator{position:absolute;top:-8px;left:-8px;display:grid;place-items:center;width:20px;height:20px;background:#282111;border:1px solid #b99448;border-radius:50%;font-size:11px;color:#ffd14b;z-index:5;pointer-events:none}
+.sw-pin-mode .sw-talent-node.sw-active{cursor:crosshair}
+.sw-optimizer-controls :focus-visible{outline:2px solid #ffd14b;outline-offset:2px}
+#sw-best-talents-status{max-width:290px;line-height:1.3}
+@media (max-width:800px){.sw-talent-footer .sw-player-role,.sw-talent-footer .sw-best-talents-row,.sw-talent-footer .sw-talent-help{grid-column:1;justify-self:center}.sw-talent-footer .sw-player-role{height:auto;min-width:0;width:100%;align-items:center}.sw-talent-footer .sw-role-description{min-height:0;max-height:none;text-align:center}.sw-talent-modal{overflow-y:auto!important}}

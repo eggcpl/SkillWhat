@@ -190,6 +190,8 @@ function updateBoostLabels() {
 }
 
 
+const GEAR_DISPLAY_ORDER = ["mouse", "mousepad", "headset", "keyboard"];
+
 const equipped = { mousepad: null, mouse: null, keyboard: null, headset: null };
 
 const bonusLimit = {
@@ -315,9 +317,7 @@ for (let row = 0; row < 4; row++) {
     }
   }
 
-  const order = ["mousepad", "mouse", "keyboard", "headset"];
-
-  order.forEach((cat, row) => {
+  GEAR_DISPLAY_ORDER.forEach((cat, row) => {
     const item = equipped[cat];
     if (!item) return;
 
@@ -1258,7 +1258,7 @@ if (antiBtn) antiBtn.classList.remove("active");
 
     // RESET GEAR
     Object.keys(equipped).forEach(k => equipped[k] = null);
-    Object.keys(bonusLimit).forEach(k => bonusLimit[k] = null);
+    Object.keys(bonusLimit).forEach(k => applyGearVariant(k, BG_PLUS[0]));
     updateBoostLabels();
     recomputeEquipmentBoosts();
     renderAllEquipmentUI();
@@ -1455,12 +1455,38 @@ const EQUIPMENT = {
   ]
 };
 
+// Versões Plus do CPL Manager
+const BG_PLUS = [
+  { name: "-none-", skill: null, amount: 0 },
+  { name: "Precision", skill: "Aim", amount: 1 },
+  { name: "Grip", skill: "Handling", amount: 2 },
+  { name: "Edge", skill: "Quickness", amount: 1 },
+  { name: "Resolve", skill: "Determination", amount: 1 },
+  { name: "Hawk", skill: "Awareness", amount: 1 },
+  { name: "Synergy", skill: "Teamplay", amount: 4 },
+  { name: "Oracle", skill: "Gamesense", amount: 4 },
+  { name: "Swift", skill: "Movement", amount: 4 }
+];
+
+// Named equipment variants are shared with Best Gear.
+function applyGearVariant(category, variant) {
+  bonusLimit[category] = variant.skill;
+  bonusAmount[category] = variant.amount;
+}
+
+function getGearVariant(category) {
+  return BG_PLUS.find(variant =>
+    variant.skill === bonusLimit[category] &&
+    variant.amount === bonusAmount[category]
+  ) || BG_PLUS[0];
+}
+
 function renderCategory(id, items) {
   const cont = document.getElementById(id);
   if (!cont) return;
 
   cont.innerHTML = "";
-  cont.classList.add("gear-row");
+  cont.classList.add("gear-category-row");
 
   const cat = id.replace("gear-", "");
 
@@ -1510,7 +1536,7 @@ function renderCategory(id, items) {
 
       // remove bonus se desequipar
       if (!equipped[cat]) {
-        bonusLimit[cat] = null;
+        applyGearVariant(cat, BG_PLUS[0]);
       }
 
       recomputeEquipmentBoosts();
@@ -1523,107 +1549,67 @@ function renderCategory(id, items) {
     grid.appendChild(b);
   });
 
-  // BONUS RIGHT
+  // Named variant selector, with automatic bonus.
   const bonusWrap = document.createElement("div");
   bonusWrap.className = "gear-bonus-wrap";
 
+  const select = document.createElement("select");
+  select.className = "gear-variant-select";
+  select.setAttribute("aria-label", cat + " variant");
 
+  const bonusDisplay = document.createElement("span");
+  bonusDisplay.className = "gear-variant-bonus";
+  bonusDisplay.setAttribute("aria-live", "polite");
 
-  const bonusBtn = document.createElement("button");
-  bonusBtn.className = "gear-bonus-btn";
+  function updateVariantDisplay(variant) {
+    select.title = variant.skill
+      ? variant.name + " (+" + variant.amount + " " + variant.skill + ")"
+      : "-none- (no extra bonus)";
 
-  const selected = bonusLimit[cat];
-  const amount = bonusAmount[cat] || 0;
+    bonusDisplay.innerHTML = "";
+    if (!variant.skill) return;
 
-  bonusBtn.innerHTML = selected && amount > 0
-  ? `
-    <div class="gear-bonus-inner">
-      <img class="gear-bonus-icon" src="${GEAR_ICON_BY_SKILL[selected]}">
-      <div class="gear-bonus-value">+${amount}</div>
-    </div>
-  `
-  : `<span>+</span>`;
-
-  bonusBtn.addEventListener("click", e => {
-    e.stopPropagation();
-
-    if (!equipped[cat]) return;
-
-    const bonusSkills = [
-      "Aim",
-      "Handling",
-      "Quickness",
-      "Determination",
-      "Awareness",
-      "Teamplay",
-      "Gamesense",
-      "Movement"
-    ];
-
-    const currentIndex =
-      selected
-        ? bonusSkills.indexOf(selected)
-        : -1;
-
-    bonusLimit[cat] =
-  bonusSkills[
-    (currentIndex + 1) % bonusSkills.length
-  ];
-
-if (!bonusAmount[cat]) {
-  bonusAmount[cat] = 1;
-}
-
-recomputeEquipmentBoosts();
-    renderAllEquipmentUI();
-    renderSkills();
-    renderMiniGear();
-  });
-
-bonusWrap.appendChild(bonusBtn);
-const arrows = document.createElement("div");
-arrows.className = "gear-bonus-arrows";
-
-const up = document.createElement("button");
-up.className = "gear-bonus-arrow up";
-up.textContent = "▲";
-
-const down = document.createElement("button");
-down.className = "gear-bonus-arrow down";
-down.textContent = "▼";
-
-up.addEventListener("click", e => {
-  e.stopPropagation();
-  if (!bonusLimit[cat]) return;
-
-  bonusAmount[cat] =
-  Math.min(5, (bonusAmount[cat] || 1) + 1);
-
-  recomputeEquipmentBoosts();
-  renderAllEquipmentUI();
-  renderSkills();
-  renderMiniGear();
-});
-
-down.addEventListener("click", e => {
-  e.stopPropagation();
-  if (!bonusLimit[cat]) return;
-
-  bonusAmount[cat] = Math.max(0, (bonusAmount[cat] || 1) - 1);
-
-  if (bonusAmount[cat] === 0) {
-    bonusLimit[cat] = null;
+    const amount = document.createElement("span");
+    amount.textContent = "+" + variant.amount;
+    const icon = document.createElement("img");
+    icon.className = "gear-variant-bonus-icon";
+    icon.src = GEAR_ICON_BY_SKILL[variant.skill];
+    icon.alt = variant.skill;
+    bonusDisplay.appendChild(amount);
+    bonusDisplay.appendChild(icon);
   }
 
-  recomputeEquipmentBoosts();
-  renderAllEquipmentUI();
-  renderSkills();
-  renderMiniGear();
-});
+  // Keep the nine options even before equipping an item, so the
+  // native select sizes consistently to its longest option.
+  for (const variant of BG_PLUS) {
+    const option = document.createElement("option");
+    option.value = variant.name;
+    option.textContent = variant.name;
+    select.appendChild(option);
+  }
 
-arrows.appendChild(up);
-arrows.appendChild(down);
-bonusWrap.appendChild(arrows);
+  if (!equipped[cat]) {
+    select.selectedIndex = -1;
+    select.disabled = true;
+    select.title = "Select gear first";
+  } else {
+    const currentVariant = getGearVariant(cat);
+    select.value = currentVariant.name;
+    updateVariantDisplay(currentVariant);
+
+    select.addEventListener("change", () => {
+      const variant = BG_PLUS.find(option => option.name === select.value);
+      if (!variant || !equipped[cat]) return;
+      applyGearVariant(cat, variant);
+      updateVariantDisplay(variant);
+      recomputeEquipmentBoosts();
+      renderSkills();
+      renderMiniGear();
+    });
+  }
+
+  bonusWrap.appendChild(select);
+  bonusWrap.appendChild(bonusDisplay);
 
   // ICON HIGHLIGHT
   if (equipped[cat]) {
@@ -1640,10 +1626,9 @@ bonusWrap.appendChild(arrows);
 
 
 function renderAllEquipmentUI() {
-  renderCategory("gear-mousepad", EQUIPMENT.mousepad);
-  renderCategory("gear-mouse", EQUIPMENT.mouse);
-  renderCategory("gear-keyboard", EQUIPMENT.keyboard);
-  renderCategory("gear-headset", EQUIPMENT.headset);
+  GEAR_DISPLAY_ORDER.forEach(category => {
+    renderCategory("gear-" + category, EQUIPMENT[category]);
+  });
 }
 
 function recomputeEquipmentBoosts() {
@@ -2040,7 +2025,7 @@ if (antiBtn) antiBtn.classList.remove("active");
 
     // RESET GEAR
     Object.keys(equipped).forEach(k => equipped[k] = null);
-    Object.keys(bonusLimit).forEach(k => bonusLimit[k] = null);
+    Object.keys(bonusLimit).forEach(k => applyGearVariant(k, BG_PLUS[0]));
     updateBoostLabels();
     recomputeEquipmentBoosts();
     renderAllEquipmentUI();
@@ -2499,7 +2484,7 @@ window.addEventListener("load", () => {
     <li>Expanded Gear Bonus upgrades</li>
     <li> UI customization & progression balancing</li>
     <li>Morale Removed </li> 
-    <li>Add FireHeart 6%</li> 
+    <li>Add FireHeart 6%</li>
     <li>Mobile Final Fix</li> 
     <li>Fix Mobile and PC Load Function (Implicit Action)</li> 
     <li>Fixed export png - Text wrapping issue</li> 
@@ -2851,18 +2836,6 @@ const BG_WEIGHTS = [
   0.8, 0.7, 0.6, 0.7
 ];
 
-// Versões Plus do CPL Manager
-const BG_PLUS = [
-  { name: "Normal", skill: null, amount: 0 },
-  { name: "Precision", skill: "Aim", amount: 1 },
-  { name: "Grip", skill: "Handling", amount: 2 },
-  { name: "Edge", skill: "Quickness", amount: 1 },
-  { name: "Resolve", skill: "Determination", amount: 1 },
-  { name: "Hawk", skill: "Awareness", amount: 1 },
-  { name: "Synergy", skill: "Teamplay", amount: 4 },
-  { name: "Oracle", skill: "Gamesense", amount: 4 },
-  { name: "Swift", skill: "Movement", amount: 4 }
-];
 
 function calculateBestGear() {
 
@@ -2965,8 +2938,7 @@ function calculateBestGear() {
     const choice = bestCombination[i];
 
     equipped[category] = choice.item;
-    bonusLimit[category] = choice.plus.skill;
-    bonusAmount[category] = choice.plus.amount;
+    applyGearVariant(category, choice.plus);
   });
 
   // Atualiza o SkillWhat
@@ -2982,17 +2954,18 @@ function calculateBestGear() {
   if (output) {
     output.replaceChildren();
 
-    bestCombination.forEach((choice, i) => {
+    GEAR_DISPLAY_ORDER.forEach(category => {
+      const choice = bestCombination[BG_CATEGORIES.indexOf(category)];
       const line = document.createElement("div");
       const plus = choice.plus;
 
       line.textContent =
-        BG_CATEGORIES[i].toUpperCase() + ": " +
+        category.toUpperCase() + ": " +
         choice.item.name +
         (plus.skill
           ? " | " + plus.name +
             " (+" + plus.amount + " " + plus.skill + ")"
-          : " | Normal");
+          : " | " + plus.name);
 
       output.appendChild(line);
     });
@@ -3165,6 +3138,7 @@ const weapons = Object.entries(weaponSVGs).map(([name, svg]) => ({
     const initialWeaponMarkup = weaponDisplay.innerHTML;
     window.addEventListener("skillwhat-reset-favorite-weapon", () => {
         selectedWeapon = null;
+        delete weaponDisplay.dataset.favoriteWeapon;
         weaponDisplay.innerHTML = initialWeaponMarkup;
         popup.classList.add("hidden");
     });
@@ -3186,6 +3160,9 @@ const weapons = Object.entries(weaponSVGs).map(([name, svg]) => ({
 
             button.addEventListener("click", () => {
                 selectedWeapon = weapon.name;
+                weaponDisplay.dataset.favoriteWeapon = weapon.name;
+                const displayName = weaponDisplay.querySelector("span");
+                if (displayName) displayName.textContent = weapon.name;
 
                 const displaySvg = weaponDisplay.querySelector("svg");
                 if (displaySvg) {
