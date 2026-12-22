@@ -7,7 +7,7 @@ const ICON_SMALL_HTML = '<span class="heart-small2">❤️</span>';
 const ICON_BIG_HTML   = '❤️';
 const ICON_GOLD_HTML  = '💛';
 const ICON_PLAT_HTML  = '🩶';
-const ICON_DIAM_HTML  = '💙';
+const ICON_DIAM_HTML  = '🩵';
 
 const GEAR_ICON_BY_SKILL = {
   Aim: "https://i.postimg.cc/349bq0ZG/aim.png",
