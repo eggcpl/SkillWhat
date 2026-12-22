@@ -1,0 +1,280 @@
+/* Gear panel — aligned with the Hearts refresh.
+   Deliberately limited to presentation; the existing gear engine is unchanged. */
+#gear-popup .gear-popup-inner {
+  position: relative;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: none;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 7px;
+  background: #1c1c1e;
+  border: 1px solid #444447;
+  border-radius: 12px;
+  box-shadow: 0 10px 32px #0009;
+  color: #eee;
+}
+
+#gear-popup .gear-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 0 5px;
+  border-bottom: 1px solid #39393c;
+}
+
+#gear-popup #gear-drag {
+  position: static;
+  flex: 1;
+  width: auto;
+  height: auto;
+  min-height: 23px;
+  opacity: 1;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  color: #f4eedc;
+  text-align: left;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+#gear-popup #gear-drag::before {
+  content: "⠿";
+  color: #89898c;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+#gear-popup #gear-lock-btn {
+  position: static;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #3b3b40;
+  border-radius: 5px;
+  margin: 0;
+  background: #272729;
+  font-size: 13px;
+}
+
+#gear-popup .gear-bonus-global-title {
+  color: #a4a4a9;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .35px;
+  align-self: flex-end;
+  margin-right: 64px;
+  margin-bottom: -2px;
+}
+
+#gear-popup .gear-category-row {
+  display: grid;
+  grid-template-columns: 19px 380px max-content;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 7px;
+  background: #222224;
+  border: 1px solid #363639;
+  border-radius: 7px;
+  width: auto;
+}
+
+#gear-popup .gear-row-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  justify-self: center;
+  position: static;
+  margin: 0;
+}
+#gear-popup .gear-row-icon:not(.icon-equipped) {
+  filter: brightness(0) invert(72%);
+  opacity: .8;
+}
+
+#gear-popup .gear-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 92px);
+  align-items: stretch;
+  gap: 4px;
+}
+
+#gear-popup .gear-item {
+  box-sizing: border-box;
+  width: 92px;
+  min-width: 92px;
+  max-width: 92px;
+  min-height: 46px;
+  padding: 5px 4px;
+  gap: 3px;
+  background: #29292c;
+  border: 1px solid #404044;
+  color: #efede8;
+  border-radius: 5px;
+  box-shadow: none;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+#gear-popup .gear-item:hover {
+  background: #343437;
+  border-color: #67676b;
+  box-shadow: none;
+  transform: none;
+}
+
+#gear-popup .gear-item.equipped {
+  background: #392b21;
+  border-color: #f98218;
+  box-shadow: inset 0 0 0 1px #f982181f;
+  color: #f4eedc;
+}
+
+#gear-popup .gear-item.equipped .gear-name {
+  color: #ffa64d;
+}
+
+#gear-popup .gear-name {
+  font-size: 10px;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+#gear-popup .gear-boosts {
+  margin: 0;
+  gap: 3px;
+}
+
+#gear-popup .gear-boost {
+  color: #c9c8c9;
+  font-size: 10px;
+  gap: 1px;
+  font-weight: 700;
+}
+
+#gear-popup .gear-boost-icon {
+  width: 10px;
+  height: 10px;
+  filter: brightness(0) invert(81%);
+}
+
+#gear-popup .gear-item.equipped .gear-boost {
+  color: #f1e4d3;
+}
+
+#gear-popup .gear-item.equipped .gear-boost-icon {
+  filter: brightness(0) invert(89%);
+}
+
+#gear-popup .gear-bonus-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#gear-popup .gear-variant-select {
+  box-sizing: border-box;
+  width: auto;
+  flex: 0 0 auto;
+  field-sizing: fixed;
+  min-width: 0;
+  height: 29px;
+  padding: 3px 4px;
+  background: #161618;
+  border: 1px solid #4d4d51;
+  border-radius: 5px;
+  color: #f0ede7;
+  font-size: 12px;
+  font-weight: 700;
+  color-scheme: dark;
+}
+
+#gear-popup .gear-variant-select:disabled {
+  opacity: .45;
+}
+
+#gear-popup .gear-variant-bonus {
+  font-size: 13px;
+  color: #7dff6b;
+  font-weight: 800;
+}
+
+#gear-popup #best-gear-btn {
+  align-self: center;
+  min-width: 160px;
+  height: 32px;
+  margin: 3px auto 0 !important;
+  padding: 0 16px !important;
+  background: #f98218 !important;
+  color: #1b1b1b !important;
+  border-radius: 5px !important;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+#gear-popup #best-gear-btn:hover:not(:disabled) {
+  background: #ff9a42 !important;
+}
+
+#gear-popup #best-gear-btn:disabled {
+  cursor: wait;
+  opacity: .75;
+}
+
+#gear-popup #best-gear-result:empty {
+  display: none;
+}
+
+#gear-popup #best-gear-result:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  align-items: start;
+  border: 1px solid #405462;
+  border-radius: 7px;
+  background: #25303a;
+  color: #e1eef5 !important;
+  text-align: left !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  padding: 9px 10px !important;
+  overflow-wrap: anywhere;
+}
+
+#gear-popup #best-gear-result > div:last-child {
+  grid-column: 1 / -1;
+  padding-top: 5px;
+  margin-top: 1px !important;
+  border-top: 1px solid #405462;
+  text-align: center;
+  color: #cde2ee;
+}
+
+#gear-popup button:focus-visible,
+#gear-popup .gear-variant-select:focus-visible {
+  outline: 2px solid #f98218;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gear-popup .gear-item { transition: none; }
+}

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="talent-popup.css">
     <link rel="stylesheet" href="leadership-tracker.css">
     <link rel="stylesheet" href="heart-popup.css">
+    <link rel="stylesheet" href="gear-popup.css">
 </head>
 
 <body>
@@ -196,8 +197,10 @@
 <div id="gear-popup" class="gear-popup hidden">
     <div class="gear-popup-inner">
 
-        <button id="gear-drag">MOVE</button>
-        <button id="gear-lock-btn">🔓</button>
+        <div class="gear-popup-header">
+            <button type="button" id="gear-drag" title="Drag to move">GEAR LOADOUT</button>
+            <button type="button" id="gear-lock-btn" aria-label="Lock or unlock Gear panel">🔓</button>
+        </div>
         <div class="gear-bonus-global-title">BONUS</div>
 
         <div id="gear-mouse" class="gear-category-row"></div>
