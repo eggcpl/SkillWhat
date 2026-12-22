@@ -2475,6 +2475,12 @@ window.addEventListener("load", () => {
   v.textContent = "v4.1.2 - 02:09 - November.9.2026";
 
   u.innerHTML = `
+    <li>Redesigned Gear Bonus selection with named variants.</li>
+    <li>Added visual indicators for gear bonuses.</li>
+    <li>Reordered equipment categories.</li>
+    <li>Improved Best Gear optimization with Favorite Weapon boost support.</li>
+    <li>Added an interactive Leadership XP tracker and level projections.</li>
+    <li>Improved Best Talents with weapon-specific and role-based recommendations.</li>
     <li>favorite weapon boost, and FW boost lock</li>
     <li>talents craft and generate best talents, best gear feature and lot of updates</li>
     <li>New heart Boost system</li>
@@ -2843,7 +2849,10 @@ function calculateBestGear() {
   // mas sem o equipamento atualmente selecionado.
   const base = BG_SKILLS.map(name => {
     const skill = skills.find(s => s.name === name);
-    return computeSkillValues(skill).afterPercent;
+    const values = computeSkillValues(skill);
+
+return values.afterPercent +
+    (favoriteWeaponHover ? values.base * 0.03 : 0);
   });
 
   const available = base.map(value =>
