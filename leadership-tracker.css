@@ -34,7 +34,9 @@ button.ls-launch{padding:0;border:0;background:none;cursor:pointer;white-space:n
 #limit-open[aria-pressed=true]{color:#87ec9b;border-color:#478355}
 #limit-open:hover,#limit-summary:hover{border-color:#ff891c}
 #limit-summary{position:absolute;bottom:5px;left:184px;font-size:11px;padding:3px 8px;z-index:51}
-.limit-gain{display:inline-block;width:38px;text-align:center;font-size:14px}
+.skill-name .limit-gain{position:absolute;left:0;top:50%;transform:translateY(-50%);min-width:24px;text-align:left;font-size:12px;line-height:1;white-space:nowrap}
+#limit-dialog #limit-eligibility,#tryout-dialog #tryout-eligibility{color:#85e49b;font-weight:600;margin:8px 0}
+#limit-dialog #limit-eligibility[data-eligible=false],#tryout-dialog #tryout-eligibility[data-eligible=false]{color:#ffb07a}
 #limit-dialog,#limit-report{background:#1c1c1e;color:#f5f2eb;border:1px solid #48484d;border-radius:13px;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 26px);box-sizing:border-box;padding:18px;font-size:13px;color-scheme:dark;box-shadow:0 16px 70px #000b}
 #limit-dialog::backdrop,#limit-report::backdrop{background:#000a;backdrop-filter:blur(2px)}
 .limit-head,.limit-fields,#plan-skills>div,#plan-gear>div{display:flex;align-items:center;justify-content:space-between;gap:10px}

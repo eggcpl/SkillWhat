@@ -410,25 +410,27 @@
     <div class="limit-head"><h2 id="limit-heading">Limit Points</h2><button type="button" id="limit-close" aria-label="Close">✕</button></div>
     <p id="limit-player"></p>
     <div class="limit-fields">
-      <label>Games played<input type="number" id="limit-games" min="0" max="100000" required></label>
-      <label>Target birthday<input type="number" id="limit-age" min="20" max="39" value="30" required disabled></label>
+      <label>Total games played<input type="number" id="limit-games" min="0" max="100000" required></label>
+      <label>Games played in academy<input type="number" id="limit-academy-played" min="0" max="100000" required></label>
     </div>
+    <p id="limit-eligibility" role="status"></p>
+    <div class="limit-fields"><label>Target birthday<input type="number" id="limit-age" min="20" max="39" value="30" required disabled></label></div>
     <label class="check"><input type="checkbox" id="limit-auto" checked> Find the realistic peak automatically</label>
-    <label class="limit-academy">Academy Heart games / season<input type="number" id="limit-academy" min="0" max="350" value="0" required></label>
+    <label class="limit-academy">Future academy Heart games / season<input type="number" id="limit-academy" min="0" max="350" value="0" required></label>
     <label class="limit-academy">Senior training / day (optional)<input type="number" id="limit-training" min="0" max="3" step=".01" placeholder="Auto by age"></label>
     <label class="check"><input type="checkbox" id="limit-today"> Count today’s games as still to play</label>
     <p id="limit-heart"></p>
     <p id="limit-info"></p>
     <label class="check"><input type="checkbox" id="limit-fw" checked> Favorite Weapon +3%</label>
     <label class="check"><input type="checkbox" id="limit-lead" checked> Max team leadership +5%</label>
-    <p>Assumes all 53 scheduled senior games are played. Academy Heart games are unconfirmed; enter the expected total if they count. The planner estimates training and decay to find the peak. Fully trained potential is displayed separately.</p>
+    <p>Birthday points are only for players under 20 who have never played a senior match. Heart history uses senior games; future academy Heart credit is optional.</p>
     <button id="limit-run" type="submit">Distribute points</button>
   </form>
 </dialog>
 <dialog id="limit-report" aria-labelledby="plan-heading">
   <div class="limit-head"><h2 id="plan-heading">Projected skills</h2><button id="plan-close" aria-label="Close">✕</button></div>
   <p id="plan-caption"></p><strong id="plan-total"></strong>
-  <div id="plan-skills"></div><p id="plan-estimate"></p><p id="plan-count"></p><div id="plan-gear"></div>
+  <p>Natural limit: original → projected · Forecast skill with boosts</p><div id="plan-skills"></div><p id="plan-estimate"></p><p id="plan-count"></p><div id="plan-gear"></div>
   <p>Card shows projected limits with your current boosts. Apply gear to equip these four items.</p>
   <div class="limit-head"><button id="plan-edit">Edit forecast</button><button id="plan-clear">Clear</button><button id="plan-apply">Apply gear</button></div>
 </dialog>

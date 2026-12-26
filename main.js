@@ -122,7 +122,9 @@ let heartState = 0;
 let moraleState = 0;
 let maxMode = false;
 let limitPlan = null;
-const shownLimit = s => s.max + (limitPlan?.add[s.name] || 0);
+let academyGamesPlayed = 0;
+const limitIncrease = s => Math.max(0, Math.min(100 - s.max, Number(limitPlan?.add?.[s.name]) || 0));
+const shownLimit = s => s.max + limitIncrease(s);
 let fraggerActive = false;
 let favoriteWeaponHover = false;
 let favoriteWeaponLocked = false;
@@ -529,6 +531,14 @@ const boostW = Math.max(
     const name = document.createElement("div");
     name.className = "skill-name";
     name.textContent = s.name;
+    const gain = limitIncrease(s);
+    if (gain > 0) {
+      const badge = document.createElement('span');
+      badge.className = 'limit-gain';
+      badge.textContent = '+' + gain;
+      badge.title = s.name + ': ' + s.max + ' → ' + shownLimit(s);
+      name.appendChild(badge);
+    }
     name.style.color = finalVal >= 100 ? "#f7f8c9" : "#ffffff";
 
     // LIMIT REACHED (value == max, mas não 100)
@@ -718,13 +728,17 @@ let boostCapAdded = false;
 
         // BOTÃO -
         const minus = document.createElement("img");
-        minus.src = "https://i.postimg.cc/qBCQ18DZ/button.png";
+        minus.src = "-button.png";
+        minus.alt = "−";
+        minus.title = "Decrease " + s.name;
         minus.className = "edit-btn-img";
         minus.addEventListener("click", () => applySkillChange(index, -1));
 
         // BOTÃO +
         const plus = document.createElement("img");
-        plus.src = "https://i.postimg.cc/SQzVgW1v/button.png";
+        plus.src = "+button.png";
+        plus.alt = "+";
+        plus.title = "Increase " + s.name;
         plus.className = "edit-btn-img";
         plus.addEventListener("click", () => applySkillChange(index, +1));
 
@@ -775,17 +789,8 @@ boostWrap.addEventListener("mouseleave", hideBoostTooltip);
 
 
         // ORDEM IMPORTANTE
-        if (limitPlan) {
-          const badge = document.createElement('span');
-          badge.className = 'limit-gain';
-          const n = limitPlan.add[s.name];
-          badge.textContent = n ? '+' + n : '';
-          badge.title = s.name + ' · ' + s.max + ' → ' + shownLimit(s);
-          row.appendChild(badge);
-        } else {
-          row.appendChild(minus);
-          row.appendChild(plus);
-        }
+        row.appendChild(minus);
+        row.appendChild(plus);
         boostContainer.appendChild(boostWrap);
 row.appendChild(boostContainer);
 
@@ -830,6 +835,12 @@ updateModeButton();
 
 function applySkillChange(idx, delta) {
     const s = skills[idx];
+    // Birthday points are a forecast, not an edit to the real player.
+    if (limitPlan) {
+        limitPlan = null;
+        maxMode = false;
+        maxBtn.classList.remove('max-active');
+    }
 
     let turnMaxModeOffAfterChange = false;
 
@@ -1259,6 +1270,7 @@ if (antiBtn) antiBtn.classList.remove("active");
     if (gamePopup) gamePopup.classList.add("hidden");
 
     // RESET GAMES
+    academyGamesPlayed = 0;
     const gameInput = document.getElementById("game-input");
     const gamesPlayedEl = document.getElementById("games-played");
 
@@ -2013,6 +2025,7 @@ if (antiBtn) antiBtn.classList.remove("active");
     if (gamePopup) gamePopup.classList.add("hidden");
 
     // RESET GAMES
+    academyGamesPlayed = 0;
     const gameInput = document.getElementById("game-input");
     const gamesPlayedEl = document.getElementById("games-played");
 
@@ -2293,6 +2306,7 @@ antiBtn.addEventListener("click", () => {
       updateHeartsBasedOnGames(value);
       computeMaxCareerHeart();
       updateGamesButtonState();
+      window.refreshLimitButton?.();
     });
   }
 updateHeartsBasedOnGames(0);
@@ -2519,6 +2533,9 @@ clearBtn.addEventListener("click", () => {
   heartState = 0;
   moraleState = 0;
   limitPlan = null; maxMode = false;
+  academyGamesPlayed = 0;
+  document.getElementById('game-input').value = '0';
+  document.getElementById('games-played').textContent = '0';
 
   if (heartBtn) heartBtn.className = "action-btn heart-grey-btn";
   if (moraleBtn) moraleBtn.className = "action-btn morale-btn";

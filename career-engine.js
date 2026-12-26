@@ -114,8 +114,12 @@
   }
   // Estimate the peak across each age and attained Heart. Candidate selection
   // is deliberately approximate; gear itself is solved exactly for each candidate.
+  // Senior match history is an independent eligibility constraint.
+  function birthdayBudget(age,seniorGames=0){
+    return Number.isInteger(age)&&age>=13&&age<20&&Number(seniorGames)===0?20-age:0;
+  }
   function plan(c,calendar,solve){
-    const budget=Math.max(0,20-c.age),fixed=c.leader+c.weapon;
+    const budget=birthdayBudget(c.age,c.seniorGames??c.games??0),fixed=c.leader+c.weapon;
     const target=c.target==null?Math.min(c.retire-1,Math.max(30,c.age)):Math.max(c.age,Math.min(c.retire-1,c.target));
     const startingHeart=heart({...c,target},calendar);
     const getPotential=h=>solve(c.limits,budget,h.boost+fixed,'all');
@@ -165,6 +169,6 @@
     return {potential:finalPotential,simulation:result.sim,peak,actual:result.best.gear,add:result.add,
       future:c.limits.map((v,i)=>v+result.add[i]),academy:academy(c)};
   }
-  const api={academy,heart,heartTier,decay,graduate,simulate,plan,untilAge,trainingRate,seniorRate};
+  const api={academy,heart,heartTier,decay,graduate,simulate,plan,birthdayBudget,untilAge,trainingRate,seniorRate};
   if(typeof module!=='undefined')module.exports=api;else root.SkillWhatCareer=api;
 })(globalThis);
