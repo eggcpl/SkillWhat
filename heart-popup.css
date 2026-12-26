@@ -319,5 +319,3 @@
 @media (prefers-reduced-motion: reduce) {
   #game-popup .heart-fill { transition: none; }
 }
-#heart-academy-label:not([hidden]){display:flex;align-items:center;justify-content:space-between;font-size:11px;padding:4px 0;color:#b9b9be;gap:8px}
-#heart-academy-games{width:62px;background:#28282c;border:1px solid #44444a;border-radius:4px;padding:4px;color:#f3f3f3;user-select:text}

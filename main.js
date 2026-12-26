@@ -92,24 +92,62 @@ if (skillInput && loadBtn) {
 const START_DATE = new Date(Date.UTC(2025, 3, 28));
 const SEASON_LENGTH = 35;
 
-function whenGamesReached(currentSeason,currentDay,gamesAlready,gamesRequired) {
-  const {age,birthdayDay}=parseAgeString(document.querySelector(".player-age")?.textContent||"");
-  const start=(currentSeason-1)*35+currentDay-1;
-  let games=gamesAlready;
-  if(games>=gamesRequired)return {season:currentSeason,day:currentDay,age};
-  const academyGames=Number(document.getElementById("heart-academy-games")?.value)||0;
-  const birthday=birthdayDay||currentDay;
-  const nextBirthday=(birthday-currentDay+35)%35||35;
-  for(let offset=1;offset<=35*100;offset++){
-    const n=start+offset,day=1+n%35,season=1+Math.floor(n/35);
-    const a=age==null?20:age+1+Math.floor((offset-nextBirthday)/35);
-    games+=a<20?academyGames/35:GAMES_PER_DAY[day]||0;
-    if(games+1e-8>=gamesRequired)return {season,day,age:a};
+function whenGamesReached(currentSeason, currentDay, gamesAlready, gamesRequired) {
+  let games = gamesAlready;
+  let day = currentDay;
+  let season = currentSeason;
+
+  if (games >= gamesRequired) {
+    return { season, day };
   }
-  return {season:Infinity,day:35,age:Infinity};
+
+  while (true) {
+    const gamesToday = GAMES_PER_DAY[day] || 0;
+    games += gamesToday;
+
+    if (games >= gamesRequired) {
+      return { season, day };
+    }
+
+    day++;
+
+    if (day > SEASON_LENGTH) {
+      day = 1;
+      season++;
+    }
+  }
 }
 
-const GAMES_PER_DAY = Object.fromEntries(SkillWhatLeadership.calendar.map(d=>[d.day,d.league+d.ladder+d.championship+d.lockdown]));
+
+const GAMES_PER_DAY = {
+  4: 2,
+  5: 2,
+  6: 1,
+  7: 1,
+  8: 2,
+  9: 2,
+  10: 2,
+  11: 2,
+  12: 2,
+  13: 1,
+  14: 1,
+  15: 2,
+  16: 2,
+  17: 2,
+  18: 2,
+  19: 2,
+  20: 1,
+  21: 1,
+  22: 2,
+  23: 2,
+  24: 2,
+  25: 2,
+  26: 2,
+  27: 1,
+  28: 1,
+  29: 2,
+  32: 7
+};
 
 let extendedCareer = false; // OFF por defeito
 let shortLived = false;
@@ -121,10 +159,6 @@ function getMaxCareerAge() {
 let heartState = 0;
 let moraleState = 0;
 let maxMode = false;
-let limitPlan = null;
-let academyGamesPlayed = 0;
-const limitIncrease = s => Math.max(0, Math.min(100 - s.max, Number(limitPlan?.add?.[s.name]) || 0));
-const shownLimit = s => s.max + limitIncrease(s);
 let fraggerActive = false;
 let favoriteWeaponHover = false;
 let favoriteWeaponLocked = false;
@@ -176,7 +210,8 @@ const bonusAmount = {
 let leadership = 0;
 
 function getLeadershipBoost() {
-  return Math.min(25, leadership) / 5;
+  const capped = Math.min(30, leadership);
+  return capped * 0.2;
 }
 
 let updateLeadershipUI = null;
@@ -311,7 +346,7 @@ for (let row = 0; row < 4; row++) {
 /* ---------------- CALCS ---------------- */
 function computeSkillValues(s) {
   const equipBoost = equipmentBoosts[s.name] || 0;
-  const base = maxMode ? shownLimit(s) : s.value;
+  const base = maxMode ? s.max : s.value;
 let pctTotal =
   heartBoosts[heartState] +
   moraleBoosts[moraleState] +
@@ -336,8 +371,8 @@ function updateTotals() {
     let totalMaxValue = 0;
 
     skills.forEach(s => {
-        totalCurrentValue += maxMode ? shownLimit(s) : s.value;
-        totalMaxValue += shownLimit(s);
+        totalCurrentValue += maxMode ? s.max : s.value;
+        totalMaxValue += s.max;
     });
 
     if (totalCurrent) totalCurrent.textContent = totalCurrentValue;
@@ -406,12 +441,6 @@ const normalizedLine =
             const valLine = lines[i + 1] || "";
             const maxLine = lines[i + 2] || "";
 
-            // Some mobile copies put value and limit on the same line.
-            const combined=valLine.match(/^(\d+)\s*\/\s*(\d+|\?)$/);
-            if(combined){
-                parsed.push({name,value:Number(combined[1]),max:combined[2]==="?"?null:Number(combined[2])});
-                continue;
-            }
             const value = parseInt(valLine, 10) || 0;
 
             // extrai apenas número ou ?
@@ -499,7 +528,6 @@ function updateRetireDisplayIfNeeded() {
 /* ---------------- RENDER SKILLS ---------------- */
 function renderSkills() {
   if (!skillsList) return;
-  window.refreshLimitButton?.();
   skillsList.innerHTML = "";
 
   skills.forEach(s => {
@@ -531,14 +559,6 @@ const boostW = Math.max(
     const name = document.createElement("div");
     name.className = "skill-name";
     name.textContent = s.name;
-    const gain = limitIncrease(s);
-    if (gain > 0) {
-      const badge = document.createElement('span');
-      badge.className = 'limit-gain';
-      badge.textContent = '+' + gain;
-      badge.title = s.name + ': ' + s.max + ' → ' + shownLimit(s);
-      name.appendChild(badge);
-    }
     name.style.color = finalVal >= 100 ? "#f7f8c9" : "#ffffff";
 
     // LIMIT REACHED (value == max, mas não 100)
@@ -560,10 +580,10 @@ if (s.value === s.max && s.max < 100) {
 
     const limit = document.createElement("div");
     limit.className = "skill-limit";
-    limit.style.width = shownLimit(s) + "%";
+    limit.style.width = s.max + "%";
 
     // Se o limite é 100 → arredondado dos dois lados
-    if (shownLimit(s) === 100) {
+    if (s.max === 100) {
         limit.style.borderRadius = "999px";
     } else {
         limit.style.borderRadius = "999px 0 0 999px";
@@ -656,7 +676,7 @@ if (boostW === 0) {
 const cur = document.createElement("span");
 cur.className = "skill-current";
 
-cur.textContent = maxMode ? shownLimit(s) : Math.round(v.base);
+cur.textContent = maxMode ? s.max : Math.round(v.base);
 
 if (finalVal >= 100) {
     cur.style.color = "#ee6b0e";
@@ -676,7 +696,7 @@ if (favoriteWeaponHover) {
 
 const mx = document.createElement("span");
 mx.className = "skill-max";
-mx.textContent = "/" + shownLimit(s);
+mx.textContent = "/" + s.max;
 
 const total = document.createElement("span");
 total.className = "skill-total";
@@ -728,17 +748,13 @@ let boostCapAdded = false;
 
         // BOTÃO -
         const minus = document.createElement("img");
-        minus.src = "-button.png";
-        minus.alt = "−";
-        minus.title = "Decrease " + s.name;
+        minus.src = "https://i.postimg.cc/qBCQ18DZ/button.png";
         minus.className = "edit-btn-img";
         minus.addEventListener("click", () => applySkillChange(index, -1));
 
         // BOTÃO +
         const plus = document.createElement("img");
-        plus.src = "+button.png";
-        plus.alt = "+";
-        plus.title = "Increase " + s.name;
+        plus.src = "https://i.postimg.cc/SQzVgW1v/button.png";
         plus.className = "edit-btn-img";
         plus.addEventListener("click", () => applySkillChange(index, +1));
 
@@ -835,12 +851,6 @@ updateModeButton();
 
 function applySkillChange(idx, delta) {
     const s = skills[idx];
-    // Birthday points are a forecast, not an edit to the real player.
-    if (limitPlan) {
-        limitPlan = null;
-        maxMode = false;
-        maxBtn.classList.remove('max-active');
-    }
 
     let turnMaxModeOffAfterChange = false;
 
@@ -922,8 +932,7 @@ if (maxMode) {
        → DESLIGAR MAX MODE AUTOMATICAMENTE
        ================================ */
     if (turnMaxModeOffAfterChange) {
-        limitPlan = null;
-    maxMode = false;
+        maxMode = false;
         maxBtn.classList.remove("max-active");
 
         // atualizar o backup para o novo valor real
@@ -990,8 +999,8 @@ gearBonusTotal = Object.keys(bonusLimit).reduce((sum, cat) => {
 
   skills.forEach(s => {
     const v = computeSkillValues(s);
-    baseTotal += maxMode ? shownLimit(s) : s.value;
-    limitTotal += shownLimit(s);
+    baseTotal += maxMode ? s.max : s.value;
+    limitTotal += s.max;
 gearBoostTotal += Math.max(
   0,
   (v.equipBoost || 0) -
@@ -1106,7 +1115,7 @@ function showTooltipForSkill(s, e) {
 
   set("tooltip-skill-name", s.name);
   set("tooltip-base", Math.round(v.base));
-  set("tooltip-limit", shownLimit(s));
+  set("tooltip-limit", s.max);
   set("tooltip-boost", v.pctBoost.toFixed(2));
   set("tooltip-total", v.final.toFixed(2));
 const heartRow = document.getElementById("tooltip-heart-row");
@@ -1241,7 +1250,6 @@ if (antiBtn) antiBtn.classList.remove("active");
     // FULL RESET — igual ao RUBBER (limpa estado UI e valores temporários)
     heartState = 0;
     moraleState = 0;
-    limitPlan = null;
     maxMode = false;
 
     if (heartBtn)  heartBtn.className = "action-btn heart-grey-btn";
@@ -1270,7 +1278,6 @@ if (antiBtn) antiBtn.classList.remove("active");
     if (gamePopup) gamePopup.classList.add("hidden");
 
     // RESET GAMES
-    academyGamesPlayed = 0;
     const gameInput = document.getElementById("game-input");
     const gamesPlayedEl = document.getElementById("games-played");
 
@@ -1377,7 +1384,6 @@ if (heartBtn) {
     if (heartState > 0) heartBtn.classList.add(`heart-active-${heartState}`);
     renderSkills();
     updateBoostLabels();
-    computeMaxCareerHeart();
   });
 }
 if (moraleBtn) {
@@ -1391,9 +1397,24 @@ if (moraleBtn) {
 }
 if (maxBtn) {
   maxBtn.addEventListener("click", () => {
-    limitPlan = null;
     maxMode = !maxMode;
-    maxBtn.classList.toggle("max-active",maxMode);
+    maxBtn.classList.toggle("max-active");
+
+    skills.forEach(s => {
+      if (maxMode) {
+        // guardar valor original
+        s._backupValue = s.value;
+
+        // value passa a ser igual ao max
+        s.value = s.max;
+      } else {
+        // restaurar o valor original
+        if (s._backupValue !== undefined) {
+          s.value = s._backupValue;
+        }
+      }
+    });
+
     renderSkills();
   });
 }
@@ -1985,7 +2006,6 @@ if (rubber) {
     // RESET HEART / MORALE / MAX
     heartState = 0;
     moraleState = 0;
-    limitPlan = null;
     maxMode = false;
 extendedCareer = false;
 const careerBtn = document.getElementById("career-plus-btn");
@@ -2025,7 +2045,6 @@ if (antiBtn) antiBtn.classList.remove("active");
     if (gamePopup) gamePopup.classList.add("hidden");
 
     // RESET GAMES
-    academyGamesPlayed = 0;
     const gameInput = document.getElementById("game-input");
     const gamesPlayedEl = document.getElementById("games-played");
 
@@ -2137,11 +2156,24 @@ function targetMoment(req) {
 
 
 function label(req) {
-  if(games>=req)return "✔";
-  const moment=targetMoment(req);
-  if(moment.age>=getMaxCareerAge())return "❌";
-  return `S${moment.season} D${moment.day} (${moment.age}yo)`;
+  const moment = targetMoment(req);
+
+  // impossível antes de reformar
+  if (moment.season > retireSeason) return "❌";
+
+  if (games < req) {
+    const ageAtSeason = age + (moment.season - currentSeason);
+
+    const maxAge = getMaxCareerAge();
+if (ageAtSeason >= maxAge) return "❌";
+
+    return `S${moment.season} D${moment.day} (${ageAtSeason}yo)`;
+  }
+
+  return "✔";
 }
+
+
 
   tinyEl.textContent  = label(tinyReq);
   smallEl.textContent = label(smallReq);
@@ -2306,7 +2338,6 @@ antiBtn.addEventListener("click", () => {
       updateHeartsBasedOnGames(value);
       computeMaxCareerHeart();
       updateGamesButtonState();
-      window.refreshLimitButton?.();
     });
   }
 updateHeartsBasedOnGames(0);
@@ -2372,31 +2403,27 @@ let seasonsLeft = maxAge - age;
   let icon = null;
   let finalSeason = null;
 
-  if (diamSeason.age < maxAge) {
+  if (diamSeason.season <= retireSeason) {
   icon = ICON_DIAM_HTML;
   finalSeason = "S" + diamSeason.season;
 
-} else if (heartState===7) {
-  icon = "❤️‍🔥";
-  finalSeason = "Fire Heart +6%";
-
-} else if (platSeason.age < maxAge) {
+} else if (platSeason.season <= retireSeason) {
   icon = ICON_PLAT_HTML;
   finalSeason = "S" + platSeason.season;
 
-} else if (goldSeason.age < maxAge) {
+} else if (goldSeason.season <= retireSeason) {
   icon = ICON_GOLD_HTML;
   finalSeason = "S" + goldSeason.season;
 
-} else if (bigSeason.age < maxAge) {
+} else if (bigSeason.season <= retireSeason) {
   icon = ICON_BIG_HTML;
   finalSeason = "S" + bigSeason.season;
 
-} else if (smallSeason.age < maxAge) {
+} else if (smallSeason.season <= retireSeason) {
   icon = ICON_SMALL_HTML;
   finalSeason = "S" + smallSeason.season;
 
-} else if (tinySeason.age < maxAge) {
+} else if (tinySeason.season <= retireSeason) {
   icon = ICON_TINY_HTML; // ou ICON_TINY_HTML
   finalSeason = "S" + tinySeason.season;
 }
@@ -2445,19 +2472,14 @@ window.addEventListener("load", () => {
   }
 
 
-  v.textContent = "v5.1.0 - December 26, 2026";
+  v.textContent = "v4.1.2 - 02:09 - November.9.2026";
 
   u.innerHTML = `
-    <li>Tryout Analyzer with automatic peak, graduation and age-based decay.</li>
-    <li>Shared exact gear / birthday-point optimizer with capped skills and named bonuses.</li>
-    <li>Standout talents and refined weapon-specific talent scoring.</li>
-    <li>Updated Heart calendar and academy training assumptions.</li>
-    <li>Birthday Limit Points and automatic gear suggestions for academy players.</li>
     <li>Redesigned Gear Bonus selection with named variants.</li>
     <li>Added visual indicators for gear bonuses.</li>
     <li>Reordered equipment categories.</li>
     <li>Improved Best Gear optimization with Favorite Weapon boost support.</li>
-    <li>Leadership and Experience trackers with academy progression.</li>
+    <li>Added an interactive Leadership XP tracker and level projections.</li>
     <li>Improved Best Talents with weapon-specific and role-based recommendations.</li>
     <li>favorite weapon boost, and FW boost lock</li>
     <li>talents craft and generate best talents, best gear feature and lot of updates</li>
@@ -2532,10 +2554,7 @@ clearBtn.addEventListener("click", () => {
 
   heartState = 0;
   moraleState = 0;
-  limitPlan = null; maxMode = false;
-  academyGamesPlayed = 0;
-  document.getElementById('game-input').value = '0';
-  document.getElementById('games-played').textContent = '0';
+  maxMode = false;
 
   if (heartBtn) heartBtn.className = "action-btn heart-grey-btn";
   if (moraleBtn) moraleBtn.className = "action-btn morale-btn";
@@ -2648,7 +2667,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!leadershipSlider || !leadershipKnob || !leadershipValue) return;
 
   updateLeadershipUI = function() {
-    const pct = Math.min(1, leadership / 60);
+    const pct = leadership / 30;
 
     leadershipKnob.style.left = `${pct * 100}%`;
     leadershipValue.textContent = leadership;
@@ -2662,7 +2681,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let x = clientX - rect.left;
     x = Math.max(0, Math.min(rect.width, x));
 
-    leadership = Math.round((x / rect.width) * 60);
+    leadership = Math.round((x / rect.width) * 30);
 
     updateLeadershipUI();
   }
@@ -2702,8 +2721,8 @@ if (totalSkillBox && totalTooltip) {
     let limitTotal = 0;
 
     skills.forEach(s => {
-      baseTotal += maxMode ? shownLimit(s) : s.value;
-      limitTotal += shownLimit(s);
+      baseTotal += maxMode ? s.max : s.value;
+      limitTotal += s.max;
     });
 
     document.getElementById("tt-base").textContent = baseTotal;
@@ -2825,35 +2844,152 @@ const BG_WEIGHTS = [
 
 
 function calculateBestGear() {
-  const mode=document.getElementById("best-gear-mode").value;
-  const planned=document.getElementById("best-gear-scenario").value==="forecast"&&limitPlan;
-  const natural=BG_SKILLS.map(k=>{
-    const sk=skills.find(s=>s.name===k);
-    return planned?shownLimit(sk):maxMode?shownLimit(sk):sk.value;
+
+  // Skills atuais, incluindo Heart e Leadership,
+  // mas sem o equipamento atualmente selecionado.
+  const base = BG_SKILLS.map(name => {
+    const skill = skills.find(s => s.name === name);
+    const values = computeSkillValues(skill);
+
+return values.afterPercent +
+    (favoriteWeaponHover ? values.base * 0.03 : 0);
   });
-  const percent=planned?limitPlan.pct:heartBoosts[heartState]+moraleBoosts[moraleState]+getLeadershipBoost()+(favoriteWeaponHover?3:0);
-  if(natural.some(v=>!Number.isFinite(v)||v<0||v>100)){alert("Load all eight valid natural skills first.");return;}
-  const p=SkillWhatLimitOptimizer(natural,0,percent,mode);
-  GEAR_DISPLAY_ORDER.forEach((category,i)=>{
-    equipped[category]=p.chosen[i];applyGearVariant(category,p.plus[i]);
+
+  const available = base.map(value =>
+    Math.max(0, 110 - value)
+  );
+
+  // Cria as 36 possibilidades por categoria
+  const options = BG_CATEGORIES.map(category => {
+    const result = [];
+
+    for (const item of EQUIPMENT[category]) {
+      for (const plus of BG_PLUS) {
+
+        const boosts = BG_SKILLS.map(name =>
+          (item.boosts[name] || 0) +
+          (plus.skill === name ? plus.amount : 0)
+        );
+
+        result.push({ item, plus, boosts });
+      }
+    }
+
+    return result;
   });
-  recomputeEquipmentBoosts();updateGearButtonState();renderAllEquipmentUI();renderSkills();renderMiniGear();
-  const output=document.getElementById("best-gear-result");
-  if(!output)return;
-  output.replaceChildren();
-  const summary=document.createElement("strong");
-  summary.textContent=p.total+"/880 · "+p.capped+"/8 at 110 · "+p.waste.toFixed(1)+" gear points wasted";
-  output.append(summary);
-  const note=document.createElement("div");
-  note.textContent=(planned?"Forecast · ":"Card · ")+"+"+percent.toFixed(1)+"% combined boosts"+(planned?" (forecast does not change current Heart or LS)":"");
-  output.append(note);
-  for(const k of BG_SKILLS){
-    const line=document.createElement("div");
-    line.textContent=k+" "+p.values[k]+"/110";
-    output.append(line);
+
+  let bestScore = -Infinity;
+  let bestWaste = Infinity;
+  let bestCombination = null;
+
+  // Testa todas as combinações
+  for (const a of options[0]) {
+    for (const b of options[1]) {
+      for (const c of options[2]) {
+        for (const d of options[3]) {
+
+          let score = 0;
+          let waste = 0;
+
+          for (let i = 0; i < 8; i++) {
+
+            const total =
+              a.boosts[i] +
+              b.boosts[i] +
+              c.boosts[i] +
+              d.boosts[i];
+
+            const useful = Math.min(
+              total,
+              available[i]
+            );
+
+            waste += total - useful;
+
+            // Player-aware value: boosts remain useful up to 110, but
+            // points that reach the 100 threshold are more valuable.
+            // Existing weights remain the general skill priorities.
+            const before = base[i];
+            const after = before + useful;
+            const below100 = Math.max(0, Math.min(after, 100) - Math.min(before, 100));
+            const above100 = useful - below100;
+
+            // A stronger natural skill has slightly higher leverage,
+            // while weaker skills still receive meaningful consideration.
+            const playerFactor = 0.8 + 0.4 * Math.min(110, Math.max(0, before)) / 110;
+            const thresholdBonus = before < 100 && after >= 100 ? 0.75 : 0;
+
+            score += BG_WEIGHTS[i] * playerFactor *
+              (below100 + above100 * 0.65 + thresholdBonus);
+          }
+
+          // Desempate: menos pontos desperdiçados
+          if (
+            score > bestScore + 1e-9 ||
+            (
+              Math.abs(score - bestScore) <= 1e-9 &&
+              waste < bestWaste
+            )
+          ) {
+            bestScore = score;
+            bestWaste = waste;
+            bestCombination = [a, b, c, d];
+          }
+        }
+      }
+    }
   }
-  output.classList.add("best-gear-has-result");
+
+  if (!bestCombination) return;
+
+  // Aplica o equipamento vencedor
+  BG_CATEGORIES.forEach((category, i) => {
+    const choice = bestCombination[i];
+
+    equipped[category] = choice.item;
+    applyGearVariant(category, choice.plus);
+  });
+
+  // Atualiza o SkillWhat
+  recomputeEquipmentBoosts();
+  updateGearButtonState();
+  renderAllEquipmentUI();
+  renderSkills();
+  renderMiniGear();
+
+  // Apresenta o resultado
+  const output = document.getElementById("best-gear-result");
+
+  if (output) {
+    output.replaceChildren();
+
+    GEAR_DISPLAY_ORDER.forEach(category => {
+      const choice = bestCombination[BG_CATEGORIES.indexOf(category)];
+      const line = document.createElement("div");
+      const plus = choice.plus;
+
+      line.textContent =
+        category.toUpperCase() + ": " +
+        choice.item.name +
+        (plus.skill
+          ? " | " + plus.name +
+            " (+" + plus.amount + " " + plus.skill + ")"
+          : " | " + plus.name);
+
+      output.appendChild(line);
+    });
+
+    const summary = document.createElement("div");
+    summary.style.marginTop = "8px";
+    summary.style.fontWeight = "bold";
+    summary.textContent =
+      "Score: " + bestScore.toFixed(2) +
+      " | Wasted: " + bestWaste.toFixed(2);
+
+    output.appendChild(summary);
+  }
 }
+
 // Instala o botão no popup GEAR
 function installBestGear() {
 
@@ -2916,10 +3052,6 @@ function installBestGear() {
     }, 30);
   });
 
-  const settings=document.createElement("div");
-  settings.className="best-gear-settings";
-  settings.innerHTML='<label>Priority<select id="best-gear-mode"><option value="primary">Primary skills</option><option value="all">Most skills at 110</option></select></label><label>Scenario<select id="best-gear-scenario"><option value="current">Current card</option><option value="forecast" disabled>Limit forecast</option></select></label>';
-  container.appendChild(settings);
   container.appendChild(button);
   container.appendChild(output);
 }
@@ -3085,6 +3217,6 @@ const weapons = Object.entries(weaponSVGs).map(([name, svg]) => ({
 window.SkillWhatTalentSnapshot = function () {
   return Object.fromEntries(skills.map(s => {
     const v = computeSkillValues(s);
-    return [s.name, { base: v.base, max: shownLimit(s), final: Math.min(110, v.final) }];
+    return [s.name, { base: v.base, max: s.max, final: Math.min(110, v.final) }];
   }));
 };

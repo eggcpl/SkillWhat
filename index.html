@@ -117,7 +117,6 @@
         <div class="card-top">
             <div class="primary-title">Primary skills</div>
 
-            <button type="button" id="limit-open" hidden aria-haspopup="dialog"></button>
             <div class="total-skill-box">
                 <span class="label">TOTAL SKILL</span>
                 <span id="total-skill-current" class="value">0</span>
@@ -125,8 +124,6 @@
             </div>
         </div>
 
-        <button type="button" id="limit-summary" hidden></button>
-        <button type="button" id="tryout-open" hidden>Career</button>
         <div id="skills-list" class="skills-list"></div>
 
         <!-- GLOBAL EDIT COLUMN -->
@@ -240,7 +237,6 @@
             <div><span>LOYAL</span><strong id="loyal-status">NO</strong></div>
         </div>
 
-        <label id="heart-academy-label" hidden>Academy Heart games / season <input id="heart-academy-games" type="number" min="0" max="350" value="0" title="Estimated games that count for Hearts; not confirmed"></label>
         <div class="heart-milestone-header" aria-hidden="true">
             <span>HEART</span><span>GAMES</span><span>BOOST</span><span>UNLOCK</span>
         </div>
@@ -304,9 +300,6 @@
   Right-click to lock Favorite Weapon boost
 </div>
 <div id="mini-tooltip" class="mini-tooltip hidden"></div>
-<script src="leadership-engine.js"></script>
-<script src="career-engine.js"></script>
-<script src="gear-engine.js"></script>
 <script src="main.js"></script>
 <script src="weapons.js"></script>
 <script src="talent-optimizer.js"></script>
@@ -339,7 +332,9 @@
   <!-- EXPERIENCE -->
   <div class="experience-container">
 
-    <button class="experience-title ls-launch" id="xp-open" type="button" aria-haspopup="dialog" title="Open Experience Tracker">EXPERIENCE <span>↗</span></button>
+    <div class="experience-title">
+      EXPERIENCE
+    </div>
 
     <div class="experience-slider-wrap">
 
@@ -382,60 +377,29 @@
     <div class="ls-controls">
       <label>Season<input id="ls-season" type="number" min="1" max="10000" step="1"></label>
       <label>Day / 35<input id="ls-day" type="number" min="1" max="35" step="1"></label>
-      <label><span id="level-label">Leadership</span><input id="ls-level" type="number" min="0" max="99" step="1"></label>
-      <label><span id="points-label">Current LP / 500</span><input id="ls-xp" type="number" min="0" max="499.75" step="0.25" value="0"></label>
-      <label>Age<input id="ls-age" type="number" min="13" max="42" step="1"></label>
+      <label>Leadership<input id="ls-level" type="number" min="0" max="30" step="1"></label>
+      <label>Current XP / 500<input id="ls-xp" type="number" min="0" max="499.75" step="0.25" value="0"></label>
+      <label>Age<input id="ls-age" type="number" min="15" max="60" step="1"></label>
       <label>Birthday (day)<input id="ls-birthday" type="number" min="1" max="35" step="1"></label>
       <label>Retirement age<select id="ls-retire"><option>38</option><option>40</option><option>42</option></select></label>
-      <label class="ls-check leader-only"><input id="ls-extra" type="checkbox"><span>★ Extra Leader <strong>+25% LP</strong></span></label>
+      <label class="ls-check"><input id="ls-extra" type="checkbox"><span>★ Extra Leader <strong>+25% XP</strong></span></label>
     </div>
-    <div class="ls-actions leader-only"><label class="ls-check"><input type="checkbox" id="ls-academy" checked>Academy leader</label><label class="ls-check"><input type="checkbox" id="ls-senior" checked>First-team leader</label></div>
     <div class="ls-actions"><label class="ls-check"><input id="ls-today" type="checkbox"> Include today's matches</label><button id="ls-sync" type="button">Use current player</button></div>
     <div class="ls-stats">
-      <div><small id="season-label"></small><strong id="ls-season-xp"></strong></div>
-      <div><small id="next-label">Next level</small><strong id="ls-next"></strong></div>
-      <div><small id="target-label"></small><strong id="ls-target"></strong><span id="ls-target-sub"></span></div>
+      <div><small>XP / season</small><strong id="ls-season-xp"></strong></div>
+      <div><small>Next level</small><strong id="ls-next"></strong></div>
+      <div><small>Leadership 30</small><strong id="ls-target"></strong><span id="ls-target-sub"></span></div>
       <div><small>At retirement</small><strong id="ls-at-retire"></strong><span id="ls-retire-sub"></span></div>
     </div>
     <div class="ls-progress" aria-label="Progress towards next level"><div id="ls-progress-bar"></div></div><p class="ls-progress-label" id="ls-progress-label"></p>
-    <div class="ls-chart-head"><h3>Career progression</h3><div class="ls-legend leader-only"><span class="ls-line-normal">Normal</span><span class="ls-line-extra">Extra Leader</span></div></div>
-    <div class="ls-chart-wrap"><svg id="ls-chart" viewBox="0 0 760 220" role="img" aria-label="Projected level by season"></svg></div>
-    <div class="ls-details"><section><h3>Level milestones</h3><div class="ls-table-wrap"><table><thead><tr><th>Level</th><th id="gain-label">Boost</th><th>Season / day</th><th>Age</th></tr></thead><tbody id="ls-milestones"></tbody></table></div></section><section><h3>Season calendar</h3><div class="ls-calendar" id="ls-calendar"></div><p class="ls-note">Academy practice daily until 20. First team: 18 League · 26 Ladder · 6 Championship · 3 Lockdown. No playoffs.</p></section></div>
-    <p class="ls-note">500 points per level. Forecast ends before the retirement birthday. Dimmed days are excluded from remaining points.</p>
+    <div class="ls-chart-head"><h3>Career progression</h3><div class="ls-legend"><span class="ls-line-normal">Normal</span><span class="ls-line-extra">Extra Leader</span><span class="ls-line-retire">Retirement</span></div></div>
+    <div class="ls-chart-wrap"><svg id="ls-chart" viewBox="0 0 760 220" role="img" aria-label="Leadership level by season, with and without Extra Leader"></svg></div>
+    <div class="ls-details"><section><h3>Level milestones</h3><div class="ls-table-wrap"><table><thead><tr><th>LS</th><th>Boost</th><th>Season / day</th><th>Age</th></tr></thead><tbody id="ls-milestones"></tbody></table></div></section><section><h3>Season calendar</h3><div class="ls-calendar" id="ls-calendar"></div><p class="ls-note">18 League · 26 Ladder · 9 official tournament matches. No playoffs or extra Swiss matches.</p></section></div>
+    <p class="ls-note">Forecast assumes the player leads every scheduled match. Fractional XP accumulates. Career projection stops before the retirement birthday. Today is excluded unless selected.</p>
     <div class="ls-footer"><button type="button" id="ls-apply">Apply Leadership to player</button></div>
   </div>
 </dialog>
-<dialog id="limit-dialog" aria-labelledby="limit-heading">
-  <form id="limit-form">
-    <div class="limit-head"><h2 id="limit-heading">Limit Points</h2><button type="button" id="limit-close" aria-label="Close">✕</button></div>
-    <p id="limit-player"></p>
-    <div class="limit-fields">
-      <label>Total games played<input type="number" id="limit-games" min="0" max="100000" required></label>
-      <label>Games played in academy<input type="number" id="limit-academy-played" min="0" max="100000" required></label>
-    </div>
-    <p id="limit-eligibility" role="status"></p>
-    <div class="limit-fields"><label>Target birthday<input type="number" id="limit-age" min="20" max="39" value="30" required disabled></label></div>
-    <label class="check"><input type="checkbox" id="limit-auto" checked> Find the realistic peak automatically</label>
-    <label class="limit-academy">Future academy Heart games / season<input type="number" id="limit-academy" min="0" max="350" value="0" required></label>
-    <label class="limit-academy">Senior training / day (optional)<input type="number" id="limit-training" min="0" max="3" step=".01" placeholder="Auto by age"></label>
-    <label class="check"><input type="checkbox" id="limit-today"> Count today’s games as still to play</label>
-    <p id="limit-heart"></p>
-    <p id="limit-info"></p>
-    <label class="check"><input type="checkbox" id="limit-fw" checked> Favorite Weapon +3%</label>
-    <label class="check"><input type="checkbox" id="limit-lead" checked> Max team leadership +5%</label>
-    <p>Birthday points are only for players under 20 who have never played a senior match. Heart history uses senior games; future academy Heart credit is optional.</p>
-    <button id="limit-run" type="submit">Distribute points</button>
-  </form>
-</dialog>
-<dialog id="limit-report" aria-labelledby="plan-heading">
-  <div class="limit-head"><h2 id="plan-heading">Projected skills</h2><button id="plan-close" aria-label="Close">✕</button></div>
-  <p id="plan-caption"></p><strong id="plan-total"></strong>
-  <p>Natural limit: original → projected · Forecast skill with boosts</p><div id="plan-skills"></div><p id="plan-estimate"></p><p id="plan-count"></p><div id="plan-gear"></div>
-  <p>Card shows projected limits with your current boosts. Apply gear to equip these four items.</p>
-  <div class="limit-head"><button id="plan-edit">Edit forecast</button><button id="plan-clear">Clear</button><button id="plan-apply">Apply gear</button></div>
-</dialog>
-<script src="limit-points.js"></script>
-<script src="tryout-popup.js"></script>
+<script src="leadership-engine.js"></script>
 <script src="leadership-tracker.js"></script>
 <script src="heart-popup.js"></script>
 </body>

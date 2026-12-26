@@ -1,46 +1,56 @@
-// SkillWhat career forecast. LP fractions are exact multiples of 0.25.
-(function(root){
+/* SkillWhat - calendar-based Leadership XP projection. All XP arithmetic uses quarters. */
+(function (root) {
   'use strict';
-  const leagueDays = new Set([4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29]);
-  const calendar = Array.from({length:35},(_,i)=>{
-    const day=i+1, league=+leagueDays.has(day), ladder=+(day>=4&&day<=29);
-    const championship=day===17||day===20?3:0, lockdown=day===32?3:0;
-    return {day,league,ladder,championship,lockdown,baseXP:league*24+ladder*7+(championship+lockdown)*12};
-  });
-  const dateAt=n=>({season:1+Math.floor(n/35),day:1+n%35});
-  const boost=ls=>Math.min(25,Math.max(0,ls))/5;
-  function gain(age,d,c){
-    if(age>=c.retire)return 0;
-    if(c.mode==='xp'){
-      if(age<20)return 57;
-      const [l,a,t]=age<25?[30,10,15]:age<30?[26,8,14]:age<37?[22,6,12]:[12,4,10];
-      return d.league*l+d.ladder*a+(d.championship+d.lockdown)*t;
+  const LEAGUE = new Set([4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29]);
+  const SEASON_LENGTH = 35, LEVEL_XP = 500, MAX_LEVEL = 30;
+  const calendar = Object.freeze(Array.from({length: SEASON_LENGTH}, (_, i) => {
+    const day = i + 1;
+    const league = Number(LEAGUE.has(day));
+    const ladder = Number(day >= 4 && day <= 29);
+    const championship = day === 17 || day === 20 ? 3 : 0;
+    const lockdown = day === 32 ? 3 : 0;
+    return Object.freeze({day, league, ladder, championship, lockdown,
+      baseXP: league * 24 + ladder * 7 + (championship + lockdown) * 12});
+  }));
+  const clamp = (n, min, max) => Math.min(max, Math.max(min, Number.isFinite(+n) ? +n : min));
+  const abs = (season, day) => (season - 1) * SEASON_LENGTH + day - 1;
+  const moment = date => ({season: Math.floor(date / SEASON_LENGTH) + 1, day: date % SEASON_LENGTH + 1});
+  const perSeason = extra => calendar.reduce((sum,d) => sum + d.baseXP,0) * (extra ? 1.25 : 1);
+  function project(settings) {
+    const season = Math.floor(clamp(settings.season,1,10000));
+    const day = Math.floor(clamp(settings.day,1,35));
+    const level = Math.floor(clamp(settings.level,0,MAX_LEVEL));
+    const partial = level === MAX_LEVEL ? 0 : Math.round(clamp(settings.xp,0,499.75)*4);
+    const age = Math.floor(clamp(settings.age,15,60));
+    const birthday = Math.floor(clamp(settings.birthday,1,35));
+    const retire = Math.floor(clamp(settings.retire,15,60));
+    const start = abs(season,day), initial = level*LEVEL_XP*4+partial;
+    const firstBirthday = abs(season+(birthday<=day?1:0),birthday);
+    const retirement = retire <= age ? start : firstBirthday + (retire-age-1)*SEASON_LENGTH;
+    const ageAt = date => age + (date < firstBirthday ? 0 : 1+Math.floor((date-firstBirthday)/SEASON_LENGTH));
+    const milestones = [];
+    let units = initial;
+    const first = start + (settings.includeToday ? 0 : 1);
+    let currentLevel = level;
+    let careerUnits = initial;
+    // Run until both the end of the career and the LS30 theoretical target have been reached.
+    for (let date=first; date<retirement || units<MAX_LEVEL*LEVEL_XP*4; date++) {
+      const daily = calendar[date % SEASON_LENGTH];
+      units = Math.min(MAX_LEVEL*LEVEL_XP*4, units + daily.baseXP*(settings.extra?5:4));
+      if(date<retirement) careerUnits=units;
+      const newLevel = Math.floor(units/(LEVEL_XP*4));
+      while(currentLevel < newLevel) {
+        currentLevel++;
+        milestones.push({level:currentLevel,...moment(date), offset:date-start, age:ageAt(date), beforeRetirement:date<retirement});
+      }
     }
-    const leader=age<20?c.academyLeader!==false:c.seniorLeader!==false;
-    return leader?(age<20?28:d.baseXP)*(c.extra?1.25:1):0;
+    const target = level===MAX_LEVEL ? {level,season,day,offset:0,age,beforeRetirement:true} : milestones.find(m=>m.level===MAX_LEVEL);
+    const remainingSeason = calendar.filter(d=>d.day>day || (settings.includeToday && d.day===day)).reduce((sum,d)=>sum+d.baseXP,0)*(settings.extra?1.25:1);
+    return {milestones, target, careerLevel:Math.floor(careerUnits/(LEVEL_XP*4)),careerXP:careerUnits/4,
+      retirement:{...moment(retirement),offset:Math.max(0,retirement-start),age:retire},seasonXP:perSeason(settings.extra),remainingSeason,
+      start:{season,day,level,xp:partial/4,age},initialXP:initial/4};
   }
-  function project(c){
-    const start=(c.season-1)*35+c.day-1;
-    const birthday=start+((c.birthday-c.day+35)%35||35);
-    const ageAt=n=>c.age+1+Math.floor((n-birthday)/35);
-    const end=c.age>=c.retire?start:birthday+(c.retire-c.age-1)*35;
-    const first=start+(c.includeToday?0:1);
-    let points=c.level*500+c.xp;
-    const milestones=[],days=calendar.map(d=>{
-      const n=start-c.day+d.day,age=ageAt(n);
-      return {...d,age,points:gain(age,d,c),included:n>=first&&n<end};
-    });
-    for(let n=first;n<end;n++){
-      const age=ageAt(n),prev=Math.floor(points/500);
-      points+=gain(age,calendar[n%35],c);
-      const level=Math.floor(points/500);
-      if(level>prev)milestones.push({level,age,offset:n-start,...dateAt(n)});
-    }
-    return {milestones,days,careerLevel:Math.floor(points/500),remainder:points%500,
-      remainingSeason:days.reduce((a,d)=>a+(d.included?d.points:0),0),
-      seasonXP:days.reduce((a,d)=>a+d.points,0),retirement:{...dateAt(end),offset:end-start},
-      target:milestones.find(m=>m.level===25)};
-  }
-  const api={calendar,project,boost,gain,perSeason:extra=>722*(extra?1.25:1)};
-  if(typeof module!=='undefined')module.exports=api;else root.SkillWhatLeadership=api;
-})(globalThis);
+  const engine=Object.freeze({calendar,perSeason,project,LEVEL_XP,MAX_LEVEL});
+  if(typeof module!=='undefined'&&module.exports) module.exports=engine;
+  else root.SkillWhatLeadership=engine;
+})(typeof globalThis!=='undefined'?globalThis:this);

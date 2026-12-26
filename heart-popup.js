@@ -60,11 +60,6 @@
     observer.observe(target, { childList: true, characterData: true, subtree: true });
   }
   render();
-  const academy=document.getElementById("heart-academy-games");
-  function updateAcademyVisibility(){document.getElementById("heart-academy-label").hidden=!(parseAgeString(document.querySelector(".player-age").textContent).age<20)}
-  new MutationObserver(updateAcademyVisibility).observe(document.querySelector(".player-age"),{childList:true,subtree:true,characterData:true});
-  updateAcademyVisibility();
-  academy.addEventListener("change",()=>{academy.value=Math.max(0,Math.min(350,Math.floor(+academy.value||0)));updateHeartsBasedOnGames(+games.textContent||0);computeMaxCareerHeart();});
 
   const gameInput = document.getElementById('game-input');
   const gameOk = document.getElementById('game-ok');
