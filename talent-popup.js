@@ -137,26 +137,26 @@ const groups = {
 const talentDescriptions = {
   "Breach": [
     "For 3 seconds after your flashbang blinds an enemy, gain ",
-    ["1%", "2%", "3%"],
+    ["1%", "2%", "3%", "4%"],
     " hit chance."
   ],
 
   "Flash Alert": [
     "Flashbangs from you or a teammate blind you ",
-    ["30%"],
+    ["30%", "35%"],
     " less."
   ],
 
   "Blindsight": [
     "While flashed, you turn toward the nearest enemy you can see at ",
-    ["25%"],
+    ["25%", "30%"],
     " of your turn speed instead of 15%. You still can't shoot."
   ],
 
   "Recovery": [
-    "For 2 seconds after an enemy flash wears off, your reaction time is ",
-    ["50 ms"],
-    " shorter."
+    "For ",
+    ["2 seconds", "3 seconds"],
+    " after an enemy flash wears off, reaction time is 50 ms shorter."
   ],
   "SMG Mastery": [
   "Reduces leg shots with submachineguns at close range by ",
@@ -206,7 +206,7 @@ const talentDescriptions = {
     "."
   ],
   "Hawk Eye": [
-    "Long distance aim penalty reduced by ",
+    "Long-distance aim and headshot penalty reduced by ",
     [
       "30%",
       "35%"
@@ -237,7 +237,7 @@ const talentDescriptions = {
       "5 steps",
       "6 steps"
     ],
-    " of point blank range — the first bullet you fire at an enemy inside it is always a headshot."
+    " of point blank range — the first bullet that hits an enemy inside it is a headshot."
   ],
   "Runner": [
     "Enemies are 0.25% more likely to miss you for every step you take while moving, up to ",
@@ -388,7 +388,7 @@ const talentDescriptions = {
     " reduction to your miss chance while a teammate is shooting the same enemy."
   ],
   "Comms Boost": [
-    "Increases the chance to follow a teammate's target by ",
+    "Increases Gamesense and Teamplay by ",
     [
       "0.5%",
       "1%",
@@ -397,15 +397,12 @@ const talentDescriptions = {
       "2.5%",
       "3%"
     ],
-    " for 10 seconds."
+    " while close to a teammate."
   ],
   "Team Rhythm": [
     "Every assist reduces miss chance by ",
-    [
-      "1%",
-      "1.5%"
-    ],
-    "."
+    ["1%", "1.5%"],
+    " for 10 seconds."
   ],
   "Firing Line": [
     "Reduces the long-distance stacking penalty by ",
@@ -436,6 +433,7 @@ const pinnedRanks={};
 let pinMode=false;
 const innateSlots = Array(5).fill(null);
 let innatePickerSlot = -1;
+const isStandout = name => minLevel[name] >= 20;
 const innateOf = name => innateSlots.includes(name) ? 1 : 0;
 const xpNode=()=>document.getElementById('experienceValue');
 const level=()=>Math.max(0,Math.min(60,parseInt(xpNode()?.textContent,10)||0));
@@ -710,7 +708,9 @@ function showTalentTooltip(e,name,max){
   const missingWeaponPoints = ['Control Mastery','Hawk Eye'].includes(name) && weaponPoints() < 5;
   const value = data ? data[1][Math.min(Math.max(rank,1)-1,data[1].length-1)] : '';
   const safe = str => String(str).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  talentTooltip.innerHTML = `<div class="sw-tooltip-head"><strong>${safe(name)}</strong><span>${rank}/${max}</span></div>`+
+  talentTooltip.innerHTML = `<div class="sw-tooltip-head"><strong>${safe(name)}</strong><span>${rank}/${max+innateOf(name)}</span></div>`+
+    (isStandout(name) ? '<div class="sw-tooltip-require" style="color:#ffb05b">STANDOUT</div>' : '')+
+    (innateOf(name) ? '<div class="sw-tooltip-require">Innate · costs no talent points</div>' : '')+
     (Object.hasOwn(pinnedRanks,name) ? `<div class="sw-tooltip-require">Locked at ${pinnedRanks[name]} paid point(s)</div>` : '')+
     (missingLevel ? `<div class="sw-tooltip-require">Requires level ${requiredLevel}</div>` : '')+
     (missingPrereq ? `<div class="sw-tooltip-require">Requires ${safe(req)} maxed</div>` : '')+
@@ -764,7 +764,7 @@ function renderInnateSlots(){
   innateSlots.forEach((name,index)=>{
     const btn=document.createElement('button');btn.type='button';btn.className='sw-innate-slot';
     btn.setAttribute('aria-label',name?`Change innate ${index+1}: ${name}`:`Choose innate ${index+1}`);
-    if(name){const info=innateInfo(name);btn.dataset.group=info.group;btn.appendChild(makeInnateIcon(info.icon));btn.title=name+' (click to change or remove)';}
+    if(name){const info=innateInfo(name);btn.dataset.group=info.group;btn.appendChild(makeInnateIcon(info.icon));btn.title=name+(isStandout(name)?' · STANDOUT':'')+' (click to change or remove)';}
     else{btn.textContent='+';btn.title='Choose an innate talent';}
     btn.addEventListener('click',()=>openInnatePicker(index));root.appendChild(btn);
   });
@@ -795,7 +795,7 @@ function openInnatePicker(index){
     const grid=document.createElement('div');grid.className='sw-innate-picker-grid';
     for(const [name,,icon] of items){
       const button=document.createElement('button');button.type='button';button.className='sw-innate-choice';
-      button.title=name;button.setAttribute('aria-label',name);button.disabled=innateSlots.includes(name)&&innateSlots[index]!==name;
+      button.title=name+(isStandout(name)?' · STANDOUT':'');button.setAttribute('aria-label',button.title);button.disabled=(innateSlots.includes(name)&&innateSlots[index]!==name)||(isStandout(name)&&innateSlots.some((n,i)=>i!==index&&n&&isStandout(n)));if(isStandout(name))button.classList.add('sw-standout-choice');
       if(innateSlots[index]===name)button.classList.add('sw-selected');
       button.appendChild(makeInnateIcon(icon));
       button.addEventListener('click',()=>{innateSlots[index]=name;clearTalentStatus();closeInnatePicker();render()});grid.appendChild(button);
@@ -873,8 +873,10 @@ function swBuildBestTalents(){
   setTalentStatus(`${result.spent} / ${budget()} points · ${result.weapon} · ${labels[result.role]}`);
 }
 
-// Called by LOAD and RUBBER. Clear allocated talents but preserve manually selected Innates.
+// Called by LOAD and RUBBER. Clear prior player talents.
+window.SkillWhatTalentProfile = () => ({innates:innateSlots.filter(Boolean),standout:innateSlots.find(n=>n&&isStandout(n))||null,role:selectedPlayerRole,weapon:selectedOptimizerWeapon()});
 window.SkillWhatResetTalents = function () {
+  innateSlots.fill(null);
   for (const key of Object.keys(ranks)) delete ranks[key];
   resetPins();
   overlay.querySelector('#sw-optimizer-weapon').value='auto';

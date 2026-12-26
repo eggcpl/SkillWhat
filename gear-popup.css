@@ -302,4 +302,9 @@
 
 #gear-popup .gear-category-row {
   grid-template-columns: 19px 444px max-content;
-}
+}#gear-popup .best-gear-settings{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:10px 0 0}
+#gear-popup .best-gear-settings label{display:flex;gap:5px;align-items:center;font-size:11px;color:#ccc}
+#gear-popup .best-gear-settings select{background:#242426;color:#eee;border:1px solid #49494c;border-radius:4px;padding:4px;font-size:11px}
+#gear-popup #best-gear-result.best-gear-has-result{display:grid;grid-template-columns:repeat(4,1fr);gap:3px 8px;text-align:left!important;font-variant-numeric:tabular-nums}
+#gear-popup #best-gear-result.best-gear-has-result>strong,#gear-popup #best-gear-result.best-gear-has-result>div:first-of-type{grid-column:1/-1;text-align:center}
+#gear-popup #best-gear-result.best-gear-has-result>div:last-child{grid-column:auto;border:0;text-align:left;padding:0;margin:0!important;color:inherit}

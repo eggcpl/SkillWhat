@@ -1,60 +1,106 @@
-/* UI for the Leadership Tracker, integrated with the existing player card. */
 (function(){
   'use strict';
   const E=window.SkillWhatLeadership, $=id=>document.getElementById(id);
-  const dialog=$('ls-dialog'); if(!E||!dialog)return;
-  const fmt=n=>n.toLocaleString('en-GB',{maximumFractionDigits:2});
-  const spot=m=>`S${m.season} · D${m.day}`;
-  let lastPlayerKey=null,lastLevel=null;
-  const read=()=>({season:+$('ls-season').value,day:+$('ls-day').value,level:+$('ls-level').value,xp:+$('ls-xp').value,age:+$('ls-age').value,birthday:+$('ls-birthday').value,retire:+$('ls-retire').value,extra:$('ls-extra').checked,includeToday:$('ls-today').checked});
-  function setFromCard(force=false){
-    const name=document.querySelector('.player-name')?.textContent?.trim()||'Player';
-    const ageText=document.querySelector('.player-age')?.textContent||'';
-    const key=name+'|'+ageText;
-    const {age,birthdayDay}=parseAgeString(ageText); const gd=calculateGameDate();
-    const changed=key!==lastPlayerKey;
-    if(force||changed){$('ls-season').value=gd.season;$('ls-day').value=gd.day;$('ls-age').value=age??20;$('ls-birthday').value=birthdayDay??1;$('ls-retire').value=getMaxCareerAge();$('ls-xp').value=0;$('ls-extra').checked=false;$('ls-today').checked=false;}
-    if(force||changed||leadership!==lastLevel){$('ls-level').value=leadership;$('ls-xp').value=0;}
-    $('ls-player').textContent=name+' · '+ageText;lastPlayerKey=key;lastLevel=leadership;
+  const dlg=$('ls-dialog'),fmt=n=>n.toLocaleString('en-GB',{maximumFractionDigits:2});
+  const spot=m=>m?'S'+m.season+' · D'+m.day:'—';
+  let mode='ls',key='',states={},lastRetire;
+  const ids=['season','day','age','birthday','retire','level','xp','extra','today','academy','senior'];
+  const field=k=>$('ls-'+k);
+  function number(k){
+    const f=field(k),step=+f.step||1;
+    if(f.tagName==='SELECT')return +f.value;
+    return Math.max(+f.min,Math.min(+f.max||9999,Math.round(+f.value/step)*step));
   }
-  function drawChart(normal,extra,selected){
-    const w=760,h=220,left=34,right=743,top=15,bottom=188;
-    const horizon=Math.max(35,normal.retirement.offset,normal.target.offset,extra.target.offset);
-    const X=d=>left+d/horizon*(right-left),Y=level=>bottom-level/30*(bottom-top);
+  function read(){
+    return {mode,season:number('season'),day:number('day'),age:number('age'),birthday:number('birthday'),
+      retire:+field('retire').value,level:number('level'),xp:number('xp'),extra:field('extra').checked,
+      includeToday:field('today').checked,academyLeader:field('academy').checked,seniorLeader:field('senior').checked};
+  }
+  function sync(force){
+    const name=document.querySelector('.player-name').textContent.trim();
+    const text=document.querySelector('.player-age').textContent;
+    const {age,birthdayDay}=parseAgeString(text), gd=calculateGameDate(),retire=getMaxCareerAge();
+    const who=[name,text,gd.season,gd.day].join('|');
+    if(key!==who){states={};key=who;}
+    const current=mode==='ls'?leadership:experience;
+    let state=force?null:states[mode];
+    if(!state)state={...gd,age:age??20,birthday:birthdayDay??1,retire,level:current,xp:0,extra:false,today:false,academy:true,senior:true,cardLevel:current};
+    if(state.cardLevel!==current){state.level=current;state.xp=0;state.cardLevel=current;}
+    if(lastRetire!==retire){for(const saved of Object.values(states))saved.retire=retire;lastRetire=retire;}
+    states[mode]=state;
+    for(const k of ids){const f=field(k);if(f.type==='checkbox')f.checked=state[k];else f.value=state[k];}
+    $('ls-player').textContent=name+' · '+text;
+    render();
+  }
+  function chart(c,r){
+    const isLS=mode==='ls',normal=isLS?E.project({...c,extra:false}):r,extra=isLS?E.project({...c,extra:true}):null;
+    const max=Math.max(5,Math.ceil((extra||normal).careerLevel/5)*5);
+    const horizon=Math.max(1,r.retirement.offset);
+    const X=d=>33+d/horizon*709,Y=l=>184-l/max*162;
     let svg='';
-    for(let i=0;i<=30;i+=5)svg+=`<line x1="${left}" x2="${right}" y1="${Y(i)}" y2="${Y(i)}" stroke="#3a3f38" stroke-width="1"/><text x="${left-7}" y="${Y(i)+4}" fill="#a1a99d" text-anchor="end" font-size="11">${i}</text>`;
-    const start=(normal.start.season-1)*35+normal.start.day-1;
-    for(let i=0;i<=5;i++){const t=Math.round(horizon*i/5),a=start+t;svg+=`<text x="${X(t)}" y="207" fill="#a1a99d" font-size="11" text-anchor="${i===0?'start':i===5?'end':'middle'}">S${Math.floor(a/35)+1} D${a%35+1}</text>`;}
-    const rx=X(normal.retirement.offset);svg+=`<line x1="${rx}" x2="${rx}" y1="${top}" y2="${bottom}" stroke="#e8c667" stroke-dasharray="5 4"/><text x="${rx>660?rx-5:rx+5}" y="${top+11}" text-anchor="${rx>660?'end':'start'}" fill="#e8c667" font-size="10">Age ${normal.retirement.age}</text>`;
-    for(const [res,color,active] of [[normal,'#858f80',!selected],[extra,'#94dc80',selected]]){
-      let path=`M${X(0)} ${Y(res.start.level)}`;for(const m of res.milestones)path+=` H${X(m.offset)} V${Y(m.level)}`;path+=` H${X(horizon)}`;
-      svg+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="${active?2.8:1.7}" opacity="${active?1:.8}" stroke-linejoin="round"/>`;
-      for(const m of res.milestones)svg+=`<circle cx="${X(m.offset)}" cy="${Y(m.level)}" r="${active?2.6:1.8}" fill="${color}"><title>${active?'Selected · ':''}LS ${m.level} · ${spot(m)} · ${m.age}yo</title></circle>`;
+    for(let i=0;i<=5;i++){
+      const n=i*max/5,at=Math.round(horizon*i/5),offset=c.day-1+at;
+      svg+='<path d="M33 '+Y(n)+' H742" stroke="#3b3b40"/><text x="26" y="'+(Y(n)+4)+'" text-anchor="end">'+n+'</text>';
+      if(horizon>=5||i===0||i===5)svg+='<text x="'+X(at)+'" y="207" text-anchor="'+(i===0?'start':i===5?'end':'middle')+'">S'+(c.season+Math.floor(offset/35))+' D'+(offset%35+1)+'</text>';
+    }
+    if(isLS&&max>=25)svg+='<path d="M33 '+Y(25)+' H742" stroke="#ff902b" stroke-dasharray="4 5"/><text x="740" y="'+(Y(25)-5)+'" text-anchor="end" fill="#ffab60">LS25 · 5%</text>';
+    for(const [data,color,active] of [[normal,isLS?'#aab0ba':'#c3a1ff',!isLS||!c.extra],[extra,'#84df94',c.extra]]){
+      if(!data)continue;
+      let path='M33 '+Y(c.level);
+      for(const m of data.milestones)path+=' H'+X(m.offset)+' V'+Y(m.level);
+      svg+='<path d="'+path+' H742" stroke="'+color+'" stroke-width="'+(active?3:1.6)+'" fill="none"/>';
+      for(const m of data.milestones)svg+='<circle cx="'+X(m.offset)+'" cy="'+Y(m.level)+'" r="3" fill="'+color+'"><title>Level '+m.level+' · '+spot(m)+' · '+m.age+'yo</title></circle>';
     }
     $('ls-chart').innerHTML=svg;
   }
   function render(){
-    const config=read(); const normal=E.project({...config,extra:false}),extra=E.project({...config,extra:true});const active=config.extra?extra:normal;
-    $('ls-xp').disabled=active.start.level===30;
-    $('ls-season-xp').textContent=fmt(active.seasonXP);
-    $('ls-next').textContent=active.milestones[0]?spot(active.milestones[0]):'Maxed';
-    $('ls-target').textContent=active.start.level===30?'Reached':spot(active.target);
-    $('ls-target-sub').textContent=active.start.level===30?'+6.0% boost':`${active.target.age}yo · ${active.target.offset} days${active.target.beforeRetirement?'':' · after retirement'}`;
-    $('ls-at-retire').textContent=`${active.careerLevel} / 30 LS`;
-    $('ls-retire-sub').textContent=`+${(active.careerLevel*.2).toFixed(1)}% · ${spot(active.retirement)}`;
-    $('ls-progress-bar').style.width=`${active.start.level===30?100:active.start.xp/5}%`;
-    $('ls-progress-label').textContent=active.start.level===30?'Maximum level reached':`${fmt(active.start.xp)} / 500 XP · ${fmt(500-active.start.xp)} XP to LS ${active.start.level+1} · ${fmt(active.remainingSeason)} XP remaining this season`;
-    $('ls-milestones').innerHTML=active.milestones.map(m=>`<tr${m.beforeRetirement?'':' class="ls-after"'}><td>${m.level}</td><td>+${(m.level*.2).toFixed(1)}%</td><td>${spot(m)}</td><td>${m.age}yo${m.beforeRetirement?'':'*'}</td></tr>`).join('')||'<tr><td colspan="4">Maximum leadership reached.</td></tr>';
-    $('ls-calendar').innerHTML=E.calendar.map(d=>`<div class="${d.baseXP?'ls-play ':''}${d.day===active.start.day?'ls-current':''}" title="Day ${d.day}: ${d.league} League, ${d.ladder} Ladder, ${d.championship} Championship, ${d.lockdown} Lockdown"><b>${d.day}</b><small>${fmt(d.baseXP*(config.extra?1.25:1))} XP</small></div>`).join('');
-    drawChart(normal,extra,config.extra);
+    const c=read(),r=E.project(c),isLS=mode==='ls',unit=isLS?'LP':'XP',next=r.milestones[0];
+    const put=(id,t)=>$(id).textContent=t;
+    put('ls-season-xp',fmt(r.seasonXP)+' '+unit);
+    put('ls-next',spot(next));put('next-label',isLS?'Next level':'Next talent point');
+    put('ls-target',isLS?(c.level>=25?'Reached':r.target?spot(r.target):'Unreached'):'+'+r.milestones.length);
+    put('ls-target-sub',isLS?(c.level>=25?'Boost capped at 5%':r.target?r.target.age+'yo · '+r.target.offset+' days':'Before retirement'):'Projected level-ups');
+    put('ls-at-retire',(isLS?'LS ':'Level ')+r.careerLevel);
+    put('ls-retire-sub',(isLS?'+'+E.boost(r.careerLevel)+'% · ':'')+spot(r.retirement));
+    $('ls-progress-bar').style.width=c.xp/5+'%';
+    put('ls-progress-label',fmt(c.xp)+' / 500 '+unit+' · '+fmt(500-c.xp)+' to level '+(c.level+1)+' · '+fmt(r.remainingSeason)+' '+unit+' remaining this season');
+    $('ls-milestones').innerHTML=r.milestones.map(m=>'<tr><td>'+m.level+'</td><td>'+(isLS?'+'+E.boost(m.level)+'%':'+1')+'</td><td>'+spot(m)+'</td><td>'+m.age+'yo</td></tr>').join('')||'<tr><td colspan="4">No further level before retirement.</td></tr>';
+    $('ls-calendar').innerHTML=r.days.map(d=>{
+      const title=d.age>=c.retire?'Retired':d.age<20?'Academy practice':d.league+' League · '+d.ladder+' Ladder · '+(d.championship+d.lockdown)+' tournament';
+      return '<div class="'+(d.points?'ls-play ':'')+(d.included?'':'ls-past ')+(d.day===c.day?'ls-current':'')+'" title="'+title+' · '+d.age+'yo"><b>'+d.day+'</b><small>'+fmt(d.points)+' '+unit+'</small></div>';
+    }).join('');
+    chart(c,r);
   }
-  $('ls-open').addEventListener('click',()=>{setFromCard();render();dialog.showModal()});
-  $('ls-close').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-  $('ls-sync').addEventListener('click',()=>{setFromCard(true);render()});
-  for(const id of ['season','day','age','birthday','retire','level','xp','extra','today']){
-    const el=$('ls-'+id);el.addEventListener('input',()=>{if(id==='level'&&+el.value===30)$('ls-xp').value=0;render()});
-    if(el.type==='number')el.addEventListener('change',()=>{const min=+el.min,max=+el.max,step=+el.step||1;el.value=Math.round(Math.max(min,Math.min(max,+el.value||min))/step)*step;render()});
+  function open(which){
+    mode=which;
+    const isLS=mode==='ls',label=isLS?'Leadership':'Experience',unit=isLS?'LP':'XP';
+    dlg.dataset.mode=mode;
+    $('ls-heading').textContent=label+' Tracker';
+    $('level-label').textContent=label;
+    $('points-label').textContent='Current '+unit+' / 500';
+    field('xp').step=isLS?'0.25':'1';field('xp').max=isLS?'499.75':'499';
+    field('level').max=isLS?'99':'60';
+    $('season-label').textContent=unit+' this season';
+    $('target-label').textContent=isLS?'LS25 · Max boost':'Future talent points';
+    $('gain-label').textContent=isLS?'Boost':'Talent';
+    $('ls-apply').textContent='Apply current '+label;
+    sync(false);dlg.showModal();dlg.scrollTop=0;dlg.querySelector('.ls-table-wrap').scrollTop=0;
   }
-  $('ls-apply').addEventListener('click',()=>{const current=E.project(read()).start.level;leadership=current;lastLevel=current;if(updateLeadershipUI)updateLeadershipUI();else renderSkills();dialog.close()});
+  $('ls-open').onclick=()=>open('ls');
+  $('xp-open').onclick=e=>{e.stopPropagation();open('xp');};
+  $('ls-close').onclick=()=>dlg.close();
+  $('ls-sync').onclick=()=>sync(true);
+  for(const k of ids){
+    const f=field(k);
+    f.oninput=()=>{states[mode][k]=f.type==='checkbox'?f.checked:number(k);render();};
+    f.onchange=()=>{if(f.type==='number')f.value=number(k);f.oninput();};
+  }
+  $('ls-apply').onclick=()=>{
+    const c=read();states[mode].cardLevel=c.level;
+    if(mode==='ls'){leadership=c.level;updateLeadershipUI();}
+    else{experience=c.level;updateExperienceUI();}
+    dlg.close();
+  };
+  dlg.onclick=e=>{if(e.target===dlg){const b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close();}};
+  for(const b of document.querySelectorAll('#load-button,#clear-load-btn,.rubber-btn'))b.addEventListener('click',()=>{states={};});
 })();
