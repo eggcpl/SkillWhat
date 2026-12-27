@@ -210,8 +210,7 @@ const bonusAmount = {
 let leadership = 0;
 
 function getLeadershipBoost() {
-  const capped = Math.min(30, leadership);
-  return capped * 0.2;
+  return Math.min(5, leadership * 0.2);
 }
 
 let updateLeadershipUI = null;
@@ -2479,7 +2478,7 @@ window.addEventListener("load", () => {
     <li>Added visual indicators for gear bonuses.</li>
     <li>Reordered equipment categories.</li>
     <li>Improved Best Gear optimization with Favorite Weapon boost support.</li>
-    <li>Added an interactive Leadership XP tracker and level projections.</li>
+    <li>Updated Leadership LP gains, academy progression and 5% boost cap.</li>
     <li>Improved Best Talents with weapon-specific and role-based recommendations.</li>
     <li>favorite weapon boost, and FW boost lock</li>
     <li>talents craft and generate best talents, best gear feature and lot of updates</li>

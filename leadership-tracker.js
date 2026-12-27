@@ -6,7 +6,7 @@
   const fmt=n=>n.toLocaleString('en-GB',{maximumFractionDigits:2});
   const spot=m=>`S${m.season} · D${m.day}`;
   let lastPlayerKey=null,lastLevel=null;
-  const read=()=>({season:+$('ls-season').value,day:+$('ls-day').value,level:+$('ls-level').value,xp:+$('ls-xp').value,age:+$('ls-age').value,birthday:+$('ls-birthday').value,retire:+$('ls-retire').value,extra:$('ls-extra').checked,includeToday:$('ls-today').checked});
+  const read=()=>({season:+$('ls-season').value,day:+$('ls-day').value,level:+$('ls-level').value,lp:+$('ls-xp').value,age:+$('ls-age').value,birthday:+$('ls-birthday').value,retire:+$('ls-retire').value,extra:$('ls-extra').checked,includeToday:$('ls-today').checked});
   function setFromCard(force=false){
     const name=document.querySelector('.player-name')?.textContent?.trim()||'Player';
     const ageText=document.querySelector('.player-age')?.textContent||'';
@@ -36,16 +36,16 @@
   function render(){
     const config=read(); const normal=E.project({...config,extra:false}),extra=E.project({...config,extra:true});const active=config.extra?extra:normal;
     $('ls-xp').disabled=active.start.level===30;
-    $('ls-season-xp').textContent=fmt(active.seasonXP);
+    $('ls-season-xp').textContent=fmt(active.seasonLP);
     $('ls-next').textContent=active.milestones[0]?spot(active.milestones[0]):'Maxed';
     $('ls-target').textContent=active.start.level===30?'Reached':spot(active.target);
-    $('ls-target-sub').textContent=active.start.level===30?'+6.0% boost':`${active.target.age}yo · ${active.target.offset} days${active.target.beforeRetirement?'':' · after retirement'}`;
+    $('ls-target-sub').textContent=active.start.level===30?'+5.0% boost':`${active.target.age}yo · ${active.target.offset} days${active.target.beforeRetirement?'':' · after retirement'}`;
     $('ls-at-retire').textContent=`${active.careerLevel} / 30 LS`;
-    $('ls-retire-sub').textContent=`+${(active.careerLevel*.2).toFixed(1)}% · ${spot(active.retirement)}`;
-    $('ls-progress-bar').style.width=`${active.start.level===30?100:active.start.xp/5}%`;
-    $('ls-progress-label').textContent=active.start.level===30?'Maximum level reached':`${fmt(active.start.xp)} / 500 XP · ${fmt(500-active.start.xp)} XP to LS ${active.start.level+1} · ${fmt(active.remainingSeason)} XP remaining this season`;
-    $('ls-milestones').innerHTML=active.milestones.map(m=>`<tr${m.beforeRetirement?'':' class="ls-after"'}><td>${m.level}</td><td>+${(m.level*.2).toFixed(1)}%</td><td>${spot(m)}</td><td>${m.age}yo${m.beforeRetirement?'':'*'}</td></tr>`).join('')||'<tr><td colspan="4">Maximum leadership reached.</td></tr>';
-    $('ls-calendar').innerHTML=E.calendar.map(d=>`<div class="${d.baseXP?'ls-play ':''}${d.day===active.start.day?'ls-current':''}" title="Day ${d.day}: ${d.league} League, ${d.ladder} Ladder, ${d.championship} Championship, ${d.lockdown} Lockdown"><b>${d.day}</b><small>${fmt(d.baseXP*(config.extra?1.25:1))} XP</small></div>`).join('');
+    $('ls-retire-sub').textContent=`+${E.boost(active.careerLevel).toFixed(1)}% · ${spot(active.retirement)}`;
+    $('ls-progress-bar').style.width=`${active.start.level===30?100:active.start.lp/5}%`;
+    $('ls-progress-label').textContent=active.start.level===30?'Maximum level reached':`${fmt(active.start.lp)} / 500 LP · ${fmt(500-active.start.lp)} LP to LS ${active.start.level+1} · ${fmt(active.remainingSeason)} LP remaining this season`;
+    $('ls-milestones').innerHTML=active.milestones.map(m=>`<tr${m.beforeRetirement?'':' class="ls-after"'}><td>${m.level}</td><td>+${E.boost(m.level).toFixed(1)}%</td><td>${spot(m)}</td><td>${m.age}yo${m.beforeRetirement?'':'*'}</td></tr>`).join('')||'<tr><td colspan="4">Maximum leadership reached.</td></tr>';
+    $('ls-calendar').innerHTML=active.seasonDays.map(d=>`<div class="${d.lp?'ls-play ':''}${d.day===active.start.day?'ls-current':''}" title="Day ${d.day} · Age ${d.age}: ${d.retired?'Retired':d.age<13?'Not yet eligible':d.academy?'Academy practice':`${d.league} League, ${d.ladder} Ladder, ${d.championship} Championship, ${d.lockdown} Lockdown`}"><b>${d.day}</b><small>${fmt(d.lp)} LP</small></div>`).join('');
     drawChart(normal,extra,config.extra);
   }
   $('ls-open').addEventListener('click',()=>{setFromCard();render();dialog.showModal()});
