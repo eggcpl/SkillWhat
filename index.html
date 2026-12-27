@@ -384,9 +384,9 @@
       <label>Retirement age<select id="ls-retire"><option>38</option><option>40</option><option>42</option></select></label>
       <label class="ls-check"><input id="ls-extra" type="checkbox"><span>★ Extra Leader <strong>+25% LP</strong></span></label>
     </div>
-    <div class="ls-actions"><label class="ls-check"><input id="ls-today" type="checkbox"> Include today's matches</label><button id="ls-sync" type="button">Use current player</button></div>
+    <div class="ls-actions"><label class="ls-check"><input id="ls-today" type="checkbox" checked> Include today's matches</label><button id="ls-sync" type="button">Use current player</button></div>
     <div class="ls-stats">
-      <div><small>LP this season</small><strong id="ls-season-xp"></strong></div>
+      <div><small>LP remaining this season</small><strong id="ls-season-xp"></strong></div>
       <div><small>Next level</small><strong id="ls-next"></strong></div>
       <div><small>Leadership 30</small><strong id="ls-target"></strong><span id="ls-target-sub"></span></div>
       <div><small>At retirement</small><strong id="ls-at-retire"></strong><span id="ls-retire-sub"></span></div>
@@ -395,7 +395,7 @@
     <div class="ls-chart-head"><h3>Career progression</h3><div class="ls-legend"><span class="ls-line-normal">Normal</span><span class="ls-line-extra">Extra Leader</span><span class="ls-line-retire">Retirement</span></div></div>
     <div class="ls-chart-wrap"><svg id="ls-chart" viewBox="0 0 760 220" role="img" aria-label="Leadership level by season, with and without Extra Leader"></svg></div>
     <div class="ls-details"><section><h3>Level milestones</h3><div class="ls-table-wrap"><table><thead><tr><th>LS</th><th>Boost</th><th>Season / day</th><th>Age</th></tr></thead><tbody id="ls-milestones"></tbody></table></div></section><section><h3>Season calendar</h3><div class="ls-calendar" id="ls-calendar"></div><p class="ls-note">Academy: daily practice until age 20. First team: 18 League · 26 Ladder · 9 official tournament matches. No playoffs or extra Swiss matches.</p></section></div>
-    <p class="ls-note">Forecast assumes the player leads every scheduled match. LP is rounded per match. LS25–30 give the same 5% boost. Career LP stops before the retirement birthday; later milestones are theoretical. Today is excluded unless selected.</p>
+    <p class="ls-note">Forecast assumes the player leads every scheduled match. LP is rounded per match. LS25–30 give the same 5% boost. Career LP stops before the retirement birthday; later milestones are theoretical. Past days are excluded. Uncheck today if its matches have already been played.</p>
     <div class="ls-footer"><button type="button" id="ls-apply">Apply Leadership to player</button></div>
   </div>
 </dialog>

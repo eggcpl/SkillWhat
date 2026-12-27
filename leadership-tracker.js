@@ -14,7 +14,7 @@
     const key=name+'|'+ageText;
     const {age,birthdayDay}=parseAgeString(ageText); const gd=calculateGameDate();
     const changed=key!==lastPlayerKey;
-    if(force||changed){$('ls-season').value=gd.season;$('ls-day').value=gd.day;$('ls-age').value=age??20;$('ls-birthday').value=birthdayDay??1;$('ls-retire').value=getMaxCareerAge();$('ls-xp').value=E.LEVEL_LP;$('ls-extra').checked=false;$('ls-today').checked=false;}
+    if(force||changed){$('ls-season').value=gd.season;$('ls-day').value=gd.day;$('ls-age').value=age??20;$('ls-birthday').value=birthdayDay??1;$('ls-retire').value=getMaxCareerAge();$('ls-xp').value=E.LEVEL_LP;$('ls-extra').checked=false;$('ls-today').checked=true;}
     if(force||changed||leadership!==lastLevel){$('ls-level').value=leadership;$('ls-xp').value=leadership===E.MAX_LEVEL?0:E.LEVEL_LP;}
     $('ls-player').textContent=name+' · '+ageText;lastPlayerKey=key;lastLevel=leadership;
   }
@@ -40,7 +40,7 @@
     else if($('ls-xp').disabled)$('ls-xp').value=E.LEVEL_LP;
     const config=read(); const normal=E.project({...config,extra:false}),extra=E.project({...config,extra:true});const active=config.extra?extra:normal;
     $('ls-xp').disabled=active.start.level===30;
-    $('ls-season-xp').textContent=fmt(active.seasonLP);
+    $('ls-season-xp').textContent=fmt(active.remainingSeason);
     $('ls-next').textContent=active.milestones[0]?spot(active.milestones[0]):'Maxed';
     $('ls-target').textContent=active.start.level===30?'Reached':spot(active.target);
     $('ls-target-sub').textContent=active.start.level===30?'+5.0% boost':`${active.target.age}yo · ${active.target.offset} days${active.target.beforeRetirement?'':' · after retirement'}`;
@@ -49,7 +49,12 @@
     $('ls-progress-bar').style.width=`${active.start.level===30?100:active.start.lp/5}%`;
     $('ls-progress-label').textContent=active.start.level===30?'Maximum level reached':`${fmt(E.LEVEL_LP-active.start.lp)} LP left to LS ${active.start.level+1} · ${fmt(active.start.lp)} / 500 LP earned · ${fmt(active.remainingSeason)} LP remaining this season`;
     $('ls-milestones').innerHTML=active.milestones.map(m=>`<tr${m.beforeRetirement?'':' class="ls-after"'}><td>${m.level}</td><td>+${E.boost(m.level).toFixed(1)}%</td><td>${spot(m)}</td><td>${m.age}yo${m.beforeRetirement?'':'*'}</td></tr>`).join('')||'<tr><td colspan="4">Maximum leadership reached.</td></tr>';
-    $('ls-calendar').innerHTML=active.seasonDays.map(d=>`<div class="${d.lp?'ls-play ':''}${d.day===active.start.day?'ls-current':''}" title="Day ${d.day} · Age ${d.age}: ${d.retired?'Retired':d.age<13?'Not yet eligible':d.academy?'Academy practice':`${d.league} League, ${d.ladder} Ladder, ${d.championship} Championship, ${d.lockdown} Lockdown`}"><b>${d.day}</b><small>${fmt(d.lp)} LP</small></div>`).join('');
+    $('ls-calendar').innerHTML=active.seasonDays.map(d=>{
+      const excluded=d.day<active.start.day || (d.day===active.start.day&&!config.includeToday);
+      const lp=excluded?0:d.lp;
+      const description=excluded?(d.day<active.start.day?'Past day — excluded':'Today excluded'):d.retired?'Retired':d.age<13?'Not yet eligible':d.academy?'Academy practice':`${d.league} League, ${d.ladder} Ladder, ${d.championship} Championship, ${d.lockdown} Lockdown`;
+      return `<div class="${lp?'ls-play ':''}${d.day===active.start.day?'ls-current':''}"${excluded?' style="opacity:.45"':''} title="Day ${d.day} · Age ${d.age}: ${description}"><b>${d.day}</b><small>${fmt(lp)} LP</small></div>`;
+    }).join('');
     drawChart(normal,extra,config.extra);
   }
   $('ls-open').addEventListener('click',()=>{setFromCard();render();dialog.showModal()});
